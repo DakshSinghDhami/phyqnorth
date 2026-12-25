@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-const targets = '.reveal, .band, .home-list'
+const targets = '.reveal, .band, .cards > li'
 
 /**
  * Fades blocks in once, the first time they scroll into view. Anything already on screen when

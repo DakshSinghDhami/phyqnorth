@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '../lib/store.jsx'
+import { Rich } from '../lib/math.jsx'
 import { site } from '../data/site.js'
 import { offeringCards, priceRange } from '../data/catalogue.js'
 import { Atom, BookA, BookOpen, Bookmark, Calculator, CircleHelp, ClipboardCheck, GraduationCap, Lightbulb, Newspaper, Presentation, Target } from 'lucide-react'
@@ -43,6 +44,13 @@ export const OfferingCards = () => (
       </li>
     ))}
   </ul>
+)
+
+/** One problem solved twice: the usual way, then the shorter valid way. */
+export const Compare = ({ solutions, heading: H = 'h2' }) => (
+  <div className="compare">
+    {solutions.map((steps, i) => <section key={i}><H>{['Conventional solution', 'Efficient solution'][i]}</H><ol>{steps.map((s) => <li key={s}><Rich>{s}</Rich></li>)}</ol></section>)}
+  </div>
 )
 
 /** Kinds of free resource. */

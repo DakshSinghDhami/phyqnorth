@@ -19,7 +19,7 @@ const Vec = ({ on, tone, dx = 0, dy = 0, label, lx, ly }) => {
 }
 
 /** One problem solved in four steps. It plays through once when it comes into view; the steps are also buttons. */
-export default function Story() {
+export default function Story({ wide }) {
   const [at, setAt] = useState(0)
   const [playing, setPlaying] = useState(false)
   const ref = useRef(null)
@@ -42,7 +42,7 @@ export default function Story() {
   }, [playing, at])
 
   return (
-    <div className="story" ref={ref}>
+    <div className={wide ? 'story story-wide' : 'story'} ref={ref}>
       <div className="stage">
         <svg viewBox="70 80 460 260" role="img" aria-label="A car on a circular bend. Its velocity points along the path and its acceleration points to the centre. When the speed doubles, the acceleration becomes four times as large.">
           <path d="M90 320A210 210 0 0 1 510 320" className="road" />

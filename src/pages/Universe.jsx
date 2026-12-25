@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Seo from '../components/Seo.jsx'
 import Figure from '../components/figures.jsx'
 import { Mcq } from '../components/Question.jsx'
-import { Button, Empty, Faq, Field, More, Notice, PageHead, Rows, SaveButton, TypeCards, crumbSchema } from '../components/ui.jsx'
+import { Button, Compare, Empty, Faq, Field, More, Notice, PageHead, Rows, SaveButton, TypeCards, crumbSchema } from '../components/ui.jsx'
 import { Rich, Tex } from '../lib/math.jsx'
 import { byType, chapters, getChapter, getResource, getTopic, getType, levels, questionOfTheDay, resources, searchResources, topics, types } from '../data/resources.js'
 import { useStore } from '../lib/store.jsx'
@@ -136,11 +136,7 @@ function Block({ b }) {
   if (b.p) return <p><Rich>{b.p}</Rich></p>
   if (b.h) return <h2>{b.h}</h2>
   if (b.eq) return <Tex block>{b.eq}</Tex>
-  if (b.compare) return (
-    <div className="compare">
-      {b.compare.map((steps, i) => <section key={i}><h2>{['Conventional solution', 'Efficient solution'][i]}</h2><ol>{steps.map((s) => <li key={s}><Rich>{s}</Rich></li>)}</ol></section>)}
-    </div>
-  )
+  if (b.compare) return <Compare solutions={b.compare} />
   if (b.note) return <p className="condition"><strong>Condition.</strong> <Rich>{b.note}</Rich></p>
   if (b.list) return <ul className="bullets">{b.list.map((i) => <li key={i}><Rich>{i}</Rich></li>)}</ul>
   if (b.cases) return <div className="table-scroll"><table className="cases"><thead><tr><th scope="col">Lift</th><th scope="col">Effective gravity</th><th scope="col">Time period</th></tr></thead><tbody>{b.cases.map(([n, g, T]) => <tr key={n}><th scope="row">{n}</th><td><Tex>{g}</Tex></td><td><Tex>{T}</Tex></td></tr>)}</tbody></table></div>
