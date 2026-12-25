@@ -1,0 +1,9 @@
+/* The full STIX Two Math font, declared without a unicode range so roots and italics use it too. */
+@font-face {
+  font-family: 'STIX Two Math';
+  font-display: swap;
+  src: local('STIX Two Math'), local('STIXTwoMath'), url('@fontsource/stix-two-math/files/stix-two-math-latin-400-normal.woff2') format('woff2');
+}
+math { font-style: normal; font-weight: 400; line-height: normal; letter-spacing: normal; }
+math.tml-display { display: block; width: fit-content; }
+mfrac > :nth-child(2), msqrt, mover > :first-child { math-shift: compact; }
