@@ -1,6 +1,7 @@
 /*
  * Working diagrams. Arrow lengths are drawn to scale and every number on screen is calculated
- * from the sliders. Green is always velocity, red is always a force or an acceleration.
+ * from the sliders. Colours follow the brand guidelines: blue for velocity, teal for forces and
+ * accelerations, navy for structure and gold for the moving object.
  */
 import { useEffect, useId, useRef, useState } from 'react'
 
@@ -34,8 +35,8 @@ function Slider({ label, unit, value, onChange, ...rest }) {
   )
 }
 
-const Frame = ({ children, controls, readout, className = '' }) => (
-  <figure className={`fig ${className}`}>
+const Frame = ({ children, controls, readout }) => (
+  <figure className="fig">
     {children}
     <figcaption>
       <p className="fig-readout" aria-live="polite">{readout}</p>
@@ -77,7 +78,7 @@ const PlayButton = ({ playing, onClick }) => (
 )
 
 /** Uniform circular motion on a compass dial. */
-export function Orbit({ hero }) {
+function Orbit() {
   const [v, setV] = useState(10)
   const [r, setR] = useState(20)
   const [playing, setPlaying] = useState(() => !still())
@@ -90,7 +91,7 @@ export function Orbit({ hero }) {
   const c = Math.cos(angle), s = Math.sin(angle)
   const x = R * c, y = R * s
   return (
-    <Frame className={hero ? 'fig-hero' : ''}
+    <Frame
       readout={<>a = v²/r = {fix(v)}² ÷ {fix(r)} = <b>{fix(a)} m/s²</b></>}
       controls={<>
         <Slider label="Speed" unit="m/s" min="4" max="14" step="1" value={v} onChange={setV} />
@@ -102,7 +103,7 @@ export function Orbit({ hero }) {
           {Array.from({ length: 72 }, (_, i) => {
             const t = (i * 5 * Math.PI) / 180, long = i % 18 === 0, mid = i % 6 === 0
             const inner = long ? 226 : mid ? 233 : 239
-            return <line key={i} style={{ '--i': i }} className={long ? 'long' : ''} x1={inner * Math.sin(t)} y1={-inner * Math.cos(t)} x2={246 * Math.sin(t)} y2={-246 * Math.cos(t)} />
+            return <line key={i} className={long ? 'long' : ''} x1={inner * Math.sin(t)} y1={-inner * Math.cos(t)} x2={246 * Math.sin(t)} y2={-246 * Math.cos(t)} />
           })}
           <path d="M0 -258 8 -243 -8 -243z" className="north" />
         </g>

@@ -1,11 +1,13 @@
 // Writes public/sitemap.xml and public/robots.txt from the site's own data. Runs before every build.
 import { writeFileSync } from 'node:fs'
 import { site, mainNav } from '../src/data/site.js'
-import { answers, chapters, resources, topics } from '../src/data/resources.js'
+import { answers, chapters, resources, topics, types } from '../src/data/resources.js'
 import { offerings } from '../src/data/catalogue.js'
 
 const paths = new Set([
-  ...mainNav.flatMap((i) => [i.to, ...(i.children || []).map((c) => c.to)]).filter((p) => p !== '/ask-agarwal-sir/submit'),
+  ...mainNav.map((i) => i.to),
+  '/about/agarwal-sir', '/about/philosophy', '/offerings/physics-notes', '/ask-agarwal-sir/answers', '/ask-agarwal-sir/featured',
+  ...types.map((t) => `/physics-universe/${t.id}`),
   ...offerings.map((o) => o.path),
   ...['class-11', 'class-12', 'neet'].map((l) => `/physics-universe/${l}`),
   ...chapters.map((c) => `/physics-universe/chapters/${c.slug}`),

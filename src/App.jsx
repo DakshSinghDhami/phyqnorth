@@ -17,8 +17,28 @@ const [About, Founder, Philosophy, Parents, FaqPage, Legal, Sitemap, NotFound] =
 const [OfferingsIndex, OfferingPage, NotesHub] = ['OfferingsIndex', 'OfferingPage', 'NotesHub'].map((n) => pick(off, n))
 const [UniverseHome, TypePage, LevelPage, ChapterPage, TopicPage, ResourcePage, SearchPage] = ['UniverseHome', 'TypePage', 'LevelPage', 'ChapterPage', 'TopicPage', 'ResourcePage', 'SearchPage'].map((n) => pick(uni, n))
 const [AskHome, Answers, AnswerPage, AskForm, Contact] = ['AskHome', 'Answers', 'AnswerPage', 'AskForm', 'Contact'].map((n) => pick(ask, n))
-const [Login, Register, StudentLayout, Dashboard, MyOfferings, Classes, MyQuestions, Saved, Orders, Profile, Support] = ['Login', 'Register', 'StudentLayout', 'Dashboard', 'MyOfferings', 'Classes', 'MyQuestions', 'Saved', 'Orders', 'Profile', 'Support'].map((n) => pick(acc, n))
+const [Login, Register, StudentLayout, Dashboard, Courses, Tests, Notes, Notifications, MyQuestions, Saved, Orders, Profile, Support] = ['Login', 'Register', 'StudentLayout', 'Dashboard', 'Courses', 'Tests', 'Notes', 'Notifications', 'MyQuestions', 'Saved', 'Orders', 'Profile', 'Support'].map((n) => pick(acc, n))
 const [Select, Identify, Details, Review, Payment, Confirmation, Pending, Failed] = ['Select', 'Identify', 'Details', 'Review', 'Payment', 'Confirmation', 'Pending', 'Failed'].map((n) => pick(enr, n))
+
+// Addresses follow the approved sitemap. The longer ones used in the content document lead to the same pages.
+const offeringPaths = {
+  'neet-physics': 'neet-physics-course', fundamental: 'fundamental-physics', 'test-series': 'neet-test-series', 'offline-classes': 'premium-offline-classes',
+  'physics-notes/digital': 'digital-notes', 'physics-notes/printed': 'printed-notes',
+}
+const moved = {
+  'about/academic-philosophy': '/about/philosophy',
+  'academic-offerings': '/offerings',
+  'academic-offerings/neet-physics-course': '/offerings/neet-physics',
+  'academic-offerings/fundamental-physics': '/offerings/fundamental',
+  'academic-offerings/neet-test-series': '/offerings/test-series',
+  'academic-offerings/premium-offline-classes': '/offerings/offline-classes',
+  'academic-offerings/physics-notes': '/offerings/physics-notes',
+  'academic-offerings/physics-notes/digital': '/offerings/physics-notes/digital',
+  'academic-offerings/physics-notes/printed': '/offerings/physics-notes/printed',
+  'student/my-offerings': '/student',
+  'student/classes': '/student/courses',
+  home: '/',
+}
 
 export default function App() {
   return (
@@ -28,16 +48,12 @@ export default function App() {
 
         <Route path="about" element={<About />} />
         <Route path="about/agarwal-sir" element={<Founder />} />
-        <Route path="about/academic-philosophy" element={<Philosophy />} />
+        <Route path="about/philosophy" element={<Philosophy />} />
 
-        <Route path="academic-offerings">
+        <Route path="offerings">
           <Route index element={<OfferingsIndex />} />
-          {['neet-physics-course', 'fundamental-physics', 'neet-test-series', 'premium-offline-classes'].map((id) => (
-            <Route key={id} path={id} element={<OfferingPage key={id} id={id} />} />
-          ))}
+          {Object.entries(offeringPaths).map(([path, id]) => <Route key={id} path={path} element={<OfferingPage key={id} id={id} />} />)}
           <Route path="physics-notes" element={<NotesHub />} />
-          <Route path="physics-notes/digital" element={<OfferingPage key="d" id="digital-notes" />} />
-          <Route path="physics-notes/printed" element={<OfferingPage key="p" id="printed-notes" />} />
         </Route>
 
         <Route path="physics-universe">
@@ -66,8 +82,10 @@ export default function App() {
         <Route path="register" element={<Register />} />
         <Route path="student" element={<RequireStudent><StudentLayout /></RequireStudent>}>
           <Route index element={<Dashboard />} />
-          <Route path="my-offerings" element={<MyOfferings />} />
-          <Route path="classes" element={<Classes />} />
+          <Route path="courses" element={<Courses />} />
+          <Route path="tests" element={<Tests />} />
+          <Route path="notes" element={<Notes />} />
+          <Route path="notifications" element={<Notifications />} />
           <Route path="my-questions" element={<MyQuestions />} />
           <Route path="saved-resources" element={<Saved />} />
           <Route path="orders" element={<Orders />} />
@@ -88,7 +106,7 @@ export default function App() {
 
         {['privacy-policy', 'terms-and-conditions', 'refund-policy', 'shipping-policy', 'disclaimer'].map((s) => <Route key={s} path={s} element={<Legal key={s} slug={s} />} />)}
         <Route path="sitemap" element={<Sitemap />} />
-        <Route path="home" element={<Navigate to="/" replace />} />
+        {Object.entries(moved).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

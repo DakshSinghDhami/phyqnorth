@@ -2,20 +2,10 @@ import { useId, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '../lib/store.jsx'
 import { site } from '../data/site.js'
+import { offeringCards, priceRange } from '../data/catalogue.js'
+import { Atom, BookA, BookOpen, Bookmark, Calculator, CircleHelp, ClipboardCheck, GraduationCap, Lightbulb, Newspaper, Presentation, Target } from 'lucide-react'
 
-export function Logo({ light }) {
-  return (
-    <svg className={light ? 'logo logo-light' : 'logo'} viewBox="0 0 180 40" role="img" aria-label="PhyQNorth">
-      <text x="0" y="30" className="logo-phy">Phy</text>
-      <g transform="translate(70 19)">
-        <circle r="13.2" fill="none" strokeWidth="5.4" className="logo-ring" />
-        <path d="M2.4 3.2 13.6 14.4" strokeWidth="9" className="logo-gap" />
-        <path d="M3.4 4.2 13.4 14.2" strokeWidth="4.6" strokeLinecap="round" className="logo-ring" />
-      </g>
-      <text x="88" y="30" className="logo-north">North</text>
-    </svg>
-  )
-}
+export const Logo = () => <img className="logo" {...site.logo} alt="PhyQNorth. Master Physics. Crack NEET." />
 
 export const Button = ({ to, kind = 'primary', children, ...rest }) =>
   to ? <Link className={`btn btn-${kind}`} to={to} {...rest}>{children}</Link> : <button type="button" className={`btn btn-${kind}`} {...rest}>{children}</button>
@@ -24,16 +14,43 @@ export const More = ({ to, children }) => (
   <Link className="more" to={to}>{children}</Link>
 )
 
-export function Crumbs({ trail }) {
-  return (
-    <nav className="crumbs" aria-label="Breadcrumb">
-      <ol>
-        <li><Link to="/">Home</Link></li>
-        {trail.map(([label, to]) => <li key={label}>{to ? <Link to={to}>{label}</Link> : <span aria-current="page">{label}</span>}</li>)}
-      </ol>
-    </nav>
-  )
+/** The one list style: a title, a line of text and, if useful, a price. */
+export const Rows = ({ items }) => (
+  <ul className="rows">
+    {items.map((x) => (
+      <li key={x.to}><Link to={x.to}><h3>{x.title}</h3>{x.text && <p>{x.text}</p>}<span className="end">{x.end}</span></Link></li>
+    ))}
+  </ul>
+)
+
+const icons = {
+  'neet-physics-course': GraduationCap, 'fundamental-physics': Atom, 'neet-test-series': ClipboardCheck, 'premium-offline-classes': Presentation, 'physics-notes': BookOpen,
+  glossary: BookA, concepts: Lightbulb, 'faster-calculations': Calculator, 'question-of-the-day': CircleHelp, challenges: Target, blogs: Newspaper,
 }
+const CardIcon = ({ id }) => { const I = icons[id]; return <I size={32} strokeWidth={1.75} aria-hidden="true" /> }
+
+/** The five offerings: the flagship course first and larger, then the other four. */
+export const OfferingCards = () => (
+  <ul className="cards offers">
+    {offeringCards.map((o) => (
+      <li key={o.id} className={o.flagship ? 'flagship' : undefined}>
+        <Link to={o.path}>
+          <CardIcon id={o.id} />
+          <div><h3>{o.flagship ? `${o.name} 2027` : o.name}</h3><p>{o.short}</p></div>
+          <p className="price"><b>{priceRange(o)}</b> + 18% GST</p>
+          {o.flagship && <span className="btn btn-gold">View course</span>}
+        </Link>
+      </li>
+    ))}
+  </ul>
+)
+
+/** Kinds of free resource. */
+export const TypeCards = ({ items }) => (
+  <ul className="cards types">
+    {items.map((t) => <li key={t.id}><Link to={`/physics-universe/${t.id}`}><CardIcon id={t.id} /><div><h3>{t.label}</h3><p>{t.hint}</p></div></Link></li>)}
+  </ul>
+)
 
 export const crumbSchema = (trail) => ({
   '@context': 'https://schema.org',
@@ -41,31 +58,17 @@ export const crumbSchema = (trail) => ({
   itemListElement: [['Home', '/'], ...trail].map(([name, to], i) => ({ '@type': 'ListItem', position: i + 1, name, ...(to && { item: site.url + to }) })),
 })
 
-/** The compass dial from the homepage, used large and cropped as a backdrop. */
-export function Dial() {
+/** Page heading. `trail` lists the pages above this one. */
+export function PageHead({ trail = [], title, lede, children }) {
+  const above = trail.filter(([, to]) => to)
   return (
-    <svg className="backdrop-dial" viewBox="-250 -250 500 500" aria-hidden="true">
-      {Array.from({ length: 72 }, (_, i) => (
-        <line key={i} y1={i % 18 === 0 ? -218 : i % 6 === 0 ? -228 : -236} y2="-246" transform={`rotate(${i * 5})`} />
-      ))}
-      <circle r="150" />
-      <circle className="bead" cy="-150" r="9" />
-    </svg>
-  )
-}
-
-/** `cover` gives the main landing pages a tall, full-width opening. */
-export function PageHead({ trail, title, lede, children, cover }) {
-  const inner = (
-    <>
-      {trail && <Crumbs trail={trail} />}
+    <header className="page-head wrap">
+      {above.length > 0 && <nav className="crumbs" aria-label="Breadcrumb"><ol>{[['Home', '/'], ...above].map(([l, to]) => <li key={to}><Link to={to}>{l}</Link></li>)}</ol></nav>}
       <h1>{title}</h1>
       {lede && <p className="lede">{lede}</p>}
       {children}
-    </>
+    </header>
   )
-  if (cover) return <header className="cover"><Dial /><div className="page-head wrap">{inner}</div></header>
-  return <header className="page-head wrap">{inner}</header>
 }
 
 export function Faq({ items }) {
@@ -174,7 +177,7 @@ export function SaveButton({ slug }) {
   return (
     <button type="button" className="btn btn-quiet" aria-pressed={!!saved}
       onClick={() => (user ? toggleSaved(slug) : nav('/login', { state: { from: here.pathname, save: slug } }))}>
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 1.8h9v12.6L8 10.9l-4.5 3.5z" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+      <Bookmark size={18} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
       {saved ? 'Saved' : 'Save resource'}
     </button>
   )

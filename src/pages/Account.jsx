@@ -44,7 +44,7 @@ export function Login() {
     <>
       <Seo title="Student Login" noindex />
       <PageHead title="Welcome back" lede="Sign in to access your academic offerings, saved resources and questions." />
-      <div className="wrap band narrow">
+      <div className="wrap band">
         {match ? <Verify to={match.email} onBack={() => setMatch(null)} onDone={() => { setTodo(state?.save); signIn(match.id) }} /> : (
           <form className="form" noValidate onSubmit={f.submit((v) => { const u = findUser(v.id); u ? setMatch(u) : f.setErrors({ id: 'We could not sign you in. Check your details or create an account.' }) })}>
             <Field label="Registered email or mobile number" autoComplete="username" {...f.text('id')} />
@@ -80,7 +80,7 @@ export function Register() {
     <>
       <Seo title="Create your free student account" noindex />
       <PageHead title="Create your free student account" lede="Save resources, submit eligible questions and manage purchases." />
-      <div className="wrap band narrow">
+      <div className="wrap band">
         {ready ? <Verify to={ready.email} onBack={() => setReady(null)} onDone={() => register({ ...ready, consentAt: Date.now() })} /> : (
           <form className="form" noValidate onSubmit={f.submit(({ name, email, mobile, status, minor }) => setReady({ name: name.trim(), email, mobile, status, minor: minor === 'yes' }))}>
             <Field label="Student’s full name" autoComplete="name" {...f.text('name')} />
@@ -100,14 +100,14 @@ export function Register() {
 }
 
 const menu = [
-  ['Overview', '/student'], ['My Academic Offerings', '/student/my-offerings'], ['Upcoming Classes', '/student/classes'], ['My Questions', '/student/my-questions'],
-  ['Saved Resources', '/student/saved-resources'], ['My Orders & Invoices', '/student/orders'], ['My Profile', '/student/profile'], ['Student Support', '/student/support'],
+  ['Overview', '/student'], ['My Courses', '/student/courses'], ['My Tests', '/student/tests'], ['My Notes', '/student/notes'], ['My Questions', '/student/my-questions'],
+  ['Saved Resources', '/student/saved-resources'], ['My Orders', '/student/orders'], ['My Profile', '/student/profile'], ['Notifications', '/student/notifications'], ['Support', '/student/support'],
 ]
 
 export function StudentLayout() {
   const { user, signOut } = useStore()
   return (
-    <div className="wrap dash">
+    <div className="wide dash">
       <aside>
         <p className="dash-name">{user.name}<span>{user.status}</span></p>
         <nav aria-label="Student account"><ul>{menu.map(([l, to]) => <li key={to}><NavLink end to={to}>{l}</NavLink></li>)}</ul></nav>
@@ -121,7 +121,8 @@ export function StudentLayout() {
 const Head = ({ title, children }) => <><Seo title={title} noindex /><header className="dash-head"><h1>{title}</h1>{children && <p className="lede">{children}</p>}</header></>
 const access = { pending: 'Access pending', ready: 'Access ready', expired: 'Expired', locked: 'Not paid' }
 const orderStatus = { created: 'Payment not started', pending: 'Payment verification pending', failed: 'Payment not completed', paid: 'Paid' }
-const live = (skus) => skus.some((s) => ['NPC', 'POC'].includes(s))
+/** The three kinds of purchase in the student menu, by the first letters of the option code. */
+const kinds = { courses: /^(NPC|FP|POC)/, tests: /^NTS/, notes: /^(DN|PN)/ }
 
 export function Dashboard() {
   const { user, owned, questions, orders } = useStore()
@@ -132,19 +133,18 @@ export function Dashboard() {
       <Seo title="Your Physics learning space" noindex />
       <header className="dash-head"><h1>Welcome, {user.name.split(' ')[0]}</h1><p className="lede">Find your purchased offerings, upcoming classes, questions and saved resources in one place.</p></header>
       {waiting && <Notice tone="warn" title={`Order ${waiting.id} is waiting for payment verification.`}>Avoid paying again until it is resolved. <Link to="/student/orders">View order</Link></Notice>}
-      {!owned.length && !questions.length && !saved.length && <Empty action={<div className="actions"><Button to="/physics-universe">Explore Physics Universe</Button><Button kind="secondary" to="/academic-offerings">Academic Offerings</Button></div>}>Your account is ready. Explore Physics Universe or choose an Academic Offering.</Empty>}
-      {owned.length > 0 && <section className="dash-sec"><h2>My Academic Offerings</h2><OwnedList /></section>}
+      {!owned.length && !questions.length && !saved.length && <Empty action={<div className="actions"><Button to="/physics-universe">Explore Physics Universe</Button><Button kind="secondary" to="/offerings">Academic Offerings</Button></div>}>Your account is ready. Explore Physics Universe or choose an Academic Offering.</Empty>}
+      {owned.length > 0 && <section className="dash-sec"><h2>My Academic Offerings</h2><OwnedList items={owned} /></section>}
       {questions.length > 0 && <section className="dash-sec"><h2>Recent questions</h2><QuestionList items={questions.slice(0, 3)} /></section>}
       {saved.length > 0 && <section className="dash-sec"><h2>Saved resources</h2><ResourceList items={saved.slice(0, 3)} /></section>}
     </>
   )
 }
 
-function OwnedList() {
-  const { owned } = useStore()
+function OwnedList({ items }) {
   return (
     <ul className="records">
-      {owned.map((l) => (
+      {items.map((l) => (
         <li key={l.orderId + l.sku}>
           <div><h3>{l.name}</h3><p>{l.label}. Order {l.orderId}, {date(l.paidAt)}</p></div>
           <span className={`tag tag-${l.access}`}>{l.printed ? 'Dispatch pending' : access[l.access]}</span>
@@ -155,14 +155,38 @@ function OwnedList() {
   )
 }
 
-export function MyOfferings() {
-  const { owned } = useStore()
-  return <><Head title="My Academic Offerings">View your purchases and access the learning resources included with each.</Head>{owned.length ? <OwnedList /> : <Empty action={<Button to="/academic-offerings">Academic Offerings</Button>}>You have not purchased an offering yet.</Empty>}</>
+function Owned({ kind, title, intro, empty, children }) {
+  const items = useStore().owned.filter((l) => kinds[kind].test(l.sku))
+  return (
+    <>
+      <Head title={title}>{intro}</Head>
+      {items.length ? <OwnedList items={items} /> : <Empty action={<Button kind="secondary" to="/offerings">Academic Offerings</Button>}>{empty}</Empty>}
+      {items.length > 0 && children}
+    </>
+  )
 }
 
-export function Classes() {
-  const { owned } = useStore()
-  return <><Head title="Upcoming Classes">View the confirmed schedule and joining instructions for your enrolled classes.</Head><Empty>No upcoming classes are listed.{live(owned.map((l) => l.sku)) && ' Your batch schedule will appear here once it is confirmed.'}</Empty></>
+export const Courses = () => (
+  <Owned kind="courses" title="My Courses" intro="Your courses, and joining instructions for enrolled classes." empty="You have not enrolled in a course yet.">
+    <section className="dash-sec"><h2>Upcoming classes</h2><p>No upcoming classes are listed. Your batch schedule will appear here once it is confirmed.</p></section>
+  </Owned>
+)
+export const Tests = () => <Owned kind="tests" title="My Tests" intro="Your test series and its calendar." empty="You have not purchased a test series yet." />
+export const Notes = () => <Owned kind="notes" title="My Notes" intro="Your digital and printed Physics notes." empty="You have not purchased notes yet." />
+
+/** Built from the student's own orders and questions, newest first. */
+export function Notifications() {
+  const { orders, questions } = useStore()
+  const items = [
+    ...orders.map((o) => ({ at: o.createdAt, to: '/student/orders', title: `Order ${o.id}: ${orderStatus[o.status].toLowerCase()}` })),
+    ...questions.map((q) => ({ at: q.createdAt, to: '/student/my-questions', title: `Question ${q.id}: ${q.status.toLowerCase()}` })),
+  ].sort((a, b) => b.at - a.at)
+  return (
+    <>
+      <Head title="Notifications">Updates about your orders and questions.</Head>
+      {items.length ? <ul className="records">{items.map((n) => <li key={n.title}><div><h3><Link to={n.to}>{n.title}</Link></h3><p>{date(n.at)}</p></div></li>)}</ul> : <Empty>You have no notifications.</Empty>}
+    </>
+  )
 }
 
 const QuestionList = ({ items }) => (
@@ -186,7 +210,7 @@ export function Orders() {
   const go = { created: ['Continue to payment', '/enrol/payment'], failed: ['Review payment', '/enrol/payment-failed'], pending: ['Check order status', '/enrol/payment-pending'] }
   return (
     <>
-      <Head title="My Orders & Invoices">View order details, payment status and available invoices.</Head>
+      <Head title="My Orders">Order details, payment status and invoices.</Head>
       {!orders.length && <Empty action={<Button to="/enrol">Select Academic Offerings</Button>}>No orders yet.</Empty>}
       {orders.map((o) => (
         <details key={o.id} className="order">
@@ -236,7 +260,7 @@ export function Support() {
   const f = useForm({ issue: state?.orderRef ? 'Payment or order' : '', orderRef: state?.orderRef || '', message: '' }, () => ({ issue: rules.required('Choose what you need help with.'), message: rules.required('Describe the problem.') }))
   return (
     <>
-      <Head title="Student Support">Tell us what you need help with. Select an order where relevant.</Head>
+      <Head title="Support">Tell us what you need help with. Select an order where relevant.</Head>
       {sent ? <Notice tone="good" title="Your request has been received." role="status">Reference: {sent}.</Notice> : (
         <form className="form narrow-form" noValidate onSubmit={f.submit((v) => setSent(enquire({ ...v, category: 'support', name: user.name, email: user.email })))}>
           <Field as="select" label="What do you need help with?" {...f.text('issue')}><option value="">Choose</option><option>Payment or order</option><option>Access to an offering</option><option>Delivery of printed notes</option><option>My account</option><option>Something else</option></Field>

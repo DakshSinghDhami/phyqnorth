@@ -19,6 +19,10 @@ export const site = {
   contact: { phone: null, whatsapp: null, email: null, hours: null, address: null },
   social: { youtube: null, instagram: null, facebook: null, linkedin: null },
 
+  // The complete original logo with its tagline, from the brand guidelines file, scaled down in proportion.
+  // Never crop, recolour or redraw it.
+  logo: { src: '/logo.webp', width: 688, height: 208 },
+
   // Put the approved photo in public/ and set e.g. '/agarwal-sir.jpg'.
   founderPhoto: null,
 
@@ -26,96 +30,31 @@ export const site = {
   attachment: { maxBytes: 5 * 1024 * 1024, types: ['image/jpeg', 'image/png', 'application/pdf'] },
 }
 
-// Main menu, in the order set by the approved sitemap.
+// Main menu, in the order set by the approved sitemap. Only the offerings open a menu.
 export const mainNav = [
   { label: 'Home', to: '/' },
-  {
-    label: 'About Us',
-    to: '/about',
-    children: [
-      { label: 'About PhyQNorth', to: '/about' },
-      { label: 'Meet Agarwal Sir', to: '/about/agarwal-sir' },
-      { label: 'Academic Philosophy', to: '/about/academic-philosophy' },
-    ],
-  },
+  { label: 'About Us', to: '/about' },
   {
     label: 'Academic Offerings',
-    to: '/academic-offerings',
+    to: '/offerings',
     children: [
-      { label: 'NEET Physics Course', note: 'NEET 2027', to: '/academic-offerings/neet-physics-course' },
-      { label: 'Fundamental Physics', to: '/academic-offerings/fundamental-physics' },
-      { label: 'NEET Test Series', to: '/academic-offerings/neet-test-series' },
-      { label: 'Premium Offline Classes', to: '/academic-offerings/premium-offline-classes' },
-      { label: 'Physics Notes', to: '/academic-offerings/physics-notes' },
-      { label: 'Compare all offerings', to: '/academic-offerings' },
+      ['NEET Physics Course 2027', '/offerings/neet-physics'],
+      ['Fundamental Physics', '/offerings/fundamental'],
+      ['NEET Test Series', '/offerings/test-series'],
+      ['Premium Offline Classes', '/offerings/offline-classes'],
+      ['Physics Notes', '/offerings/physics-notes'],
+      ['View all', '/offerings'],
     ],
   },
-  {
-    label: 'Physics Universe',
-    to: '/physics-universe',
-    children: [
-      { label: 'Physics Glossary', to: '/physics-universe/glossary' },
-      { label: 'Concepts with Examples', to: '/physics-universe/concepts' },
-      { label: 'Faster Calculations', to: '/physics-universe/faster-calculations' },
-      { label: 'Question of the Day', to: '/physics-universe/question-of-the-day' },
-      { label: 'Physics Challenges', to: '/physics-universe/challenges' },
-      { label: 'Blogs & Insights', to: '/physics-universe/blogs' },
-      { label: 'Browse everything', to: '/physics-universe' },
-    ],
-  },
-  {
-    label: 'Ask Agarwal Sir',
-    to: '/ask-agarwal-sir',
-    children: [
-      { label: 'Submit a question', to: '/ask-agarwal-sir/submit' },
-      { label: 'Browse answers', to: '/ask-agarwal-sir/answers' },
-      { label: 'Featured questions', to: '/ask-agarwal-sir/featured' },
-    ],
-  },
+  { label: 'Physics Universe', to: '/physics-universe' },
+  { label: 'Ask Agarwal Sir', to: '/ask-agarwal-sir' },
 ]
 
 export const footerNav = [
-  {
-    title: 'About PhyQNorth',
-    links: [
-      ['About PhyQNorth', '/about'],
-      ['Meet Agarwal Sir', '/about/agarwal-sir'],
-      ['Academic Philosophy', '/about/academic-philosophy'],
-      ['Parent Corner', '/parent-corner'],
-      ['Contact Us', '/contact'],
-    ],
-  },
-  {
-    title: 'Academic Offerings',
-    links: [
-      ['NEET Physics Course', '/academic-offerings/neet-physics-course'],
-      ['Fundamental Physics', '/academic-offerings/fundamental-physics'],
-      ['NEET Test Series', '/academic-offerings/neet-test-series'],
-      ['Premium Offline Classes', '/academic-offerings/premium-offline-classes'],
-      ['Physics Notes', '/academic-offerings/physics-notes'],
-    ],
-  },
-  {
-    title: 'Physics Universe',
-    links: [
-      ['Physics Glossary', '/physics-universe/glossary'],
-      ['Concepts with Examples', '/physics-universe/concepts'],
-      ['Faster Calculations', '/physics-universe/faster-calculations'],
-      ['Question of the Day', '/physics-universe/question-of-the-day'],
-      ['Physics Challenges', '/physics-universe/challenges'],
-      ['Blogs & Insights', '/physics-universe/blogs'],
-    ],
-  },
-  {
-    title: 'Student Services',
-    links: [
-      ['Student Login', '/login'],
-      ['Enrol Now', '/enrol'],
-      ['Ask Agarwal Sir', '/ask-agarwal-sir'],
-      ['Student Support', '/student/support'],
-      ['FAQs', '/faq'],
-    ],
-  },
+  ['About', [['About PhyQNorth', '/about'], ['Meet Agarwal Sir', '/about/agarwal-sir'], ['Academic Philosophy', '/about/philosophy'], ['Parent Corner', '/parent-corner']]],
+  ['Academic Offerings', mainNav[2].children.slice(0, 5)],
+  ['Physics Universe', [['Physics Glossary', '/physics-universe/glossary'], ['Concepts with Examples', '/physics-universe/concepts'], ['Faster Calculations', '/physics-universe/faster-calculations'], ['Question of the Day', '/physics-universe/question-of-the-day'], ['Physics Challenges', '/physics-universe/challenges'], ['Blogs & Insights', '/physics-universe/blogs']]],
+  ['Student Services', [['Student Login', '/login'], ['Enrol Now', '/enrol'], ['Student Support', '/student/support'], ['Contact Us', '/contact'], ['FAQs', '/faq']]],
 ]
 
 export const legalNav = [

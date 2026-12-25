@@ -1,7 +1,7 @@
 /*
  * Physics Universe content. Text between $ signs is TeX and is shown as MathML.
  *
- * source: 'client'  written in the client's Website Content Master Document
+ * source: 'client'  written in the client's Website Content Master Document or Brand Guidelines
  * source: 'added'   written for this build so the library is usable; needs the academic reviewer
  * reviewedBy stays null until someone has really reviewed the item.
  */
@@ -53,6 +53,8 @@ export const chapters = [
 
 export const topics = [
   { slug: 'circular-motion', name: 'Circular Motion', chapter: 'motion-in-a-plane', intro: 'Circular motion involves a changing direction of velocity. Even at constant speed, an object has acceleration towards the centre. Explore the relationship between speed, radius and acceleration before attempting numerical questions.' },
+  { slug: 'projectile-motion', name: 'Projectile Motion', chapter: 'motion-in-a-plane', intro: 'Motion under gravity after an object is launched at an angle. Treat the horizontal and vertical directions separately.' },
+  { slug: 'newtons-second-law', name: 'Newton’s Second Law', chapter: 'laws-of-motion', intro: 'Net force sets acceleration. Add the forces with their directions first, then divide by the mass.' },
   { slug: 'normal-reaction', name: 'Normal Reaction', chapter: 'laws-of-motion', intro: 'The push of a surface, always at right angles to the contact. It equals the weight only in particular situations.' },
   { slug: 'pseudo-force', name: 'Pseudo Force', chapter: 'laws-of-motion', intro: 'An extra force you add when you describe motion from inside an accelerating lift, car or train.' },
   { slug: 'kinetic-energy', name: 'Kinetic Energy', chapter: 'work-energy-and-power', intro: 'Energy of motion. It grows with the square of the speed, which is why ratios are so effective here.' },
@@ -229,7 +231,41 @@ const list = [
     related: ['pseudo-force', 'pendulum-in-a-moving-lift'],
   },
 
+  {
+    type: 'concepts', slug: 'newtons-second-law-with-friction', title: 'Newton’s second law with friction', source: 'client',
+    chapter: 'laws-of-motion', topic: 'newtons-second-law',
+    summary: 'Find the net force first. Only then divide by the mass.',
+    body: [
+      { p: 'Acceleration depends on the net force, not on any single force. Add the forces along the direction of motion with their signs.' },
+      { eq: r`F_{\text{net}} = ma` },
+      { example: 'A 5 kg block is pulled horizontally with 30 N. Friction of 10 N opposes the motion. Find its acceleration.', steps: [r`Net force $= 30 - 10 = 20\ \text{N}$`, r`$a = \frac{20}{5} = 4\ \text{m/s}^2$, in the direction of the applied force`] },
+    ],
+    related: ['when-force-doubles-and-mass-halves', 'normal-reaction'],
+  },
+
   // ---------- Faster calculations ----------
+  {
+    type: 'faster-calculations', slug: 'maximum-height-of-a-vertical-launch', title: 'Maximum height of a vertical launch', source: 'client',
+    chapter: 'motion-in-a-straight-line', topic: 'free-fall',
+    summary: 'Skip the time and go straight from speed to height.',
+    body: [
+      { p: r`A ball is launched vertically at $u = 20\ \text{m/s}$. Take $g = 10\ \text{m/s}^2$. How high does it rise?` },
+      { compare: [[r`At the peak $v = 0$`, r`$v = u - gt$, so $t = 2\ \text{s}$`, r`$H = ut - \frac{1}{2}gt^2$`, r`$H = 40 - 20 = 20\ \text{m}$`], [r`$H = \frac{u^2}{2g}$`, r`$H = \frac{400}{20} = 20\ \text{m}$`]] },
+      { note: 'This applies to ideal vertical motion with constant g and no air resistance.' },
+    ],
+    related: ['challenge-a-falling-object', 'acceleration-at-the-highest-point'],
+  },
+  {
+    type: 'faster-calculations', slug: 'maximum-range-of-a-projectile', title: 'Maximum range of a projectile', source: 'client',
+    chapter: 'motion-in-a-plane', topic: 'projectile-motion',
+    summary: 'On level ground the greatest range comes at 45°, so the angle drops out.',
+    body: [
+      { p: r`The range is $R = \frac{u^2 \sin 2\theta}{g}$. The largest value of $\sin 2\theta$ is 1, at $\theta = 45^\circ$, so:` },
+      { eq: r`R_{\text{max}} = \frac{u^2}{g}` },
+      { note: 'The projectile must land at the height from which it was launched, with no air resistance.' },
+    ],
+    related: ['maximum-height-of-a-vertical-launch', 'acceleration-at-the-highest-point'],
+  },
   {
     type: 'faster-calculations', slug: 'use-ratios-for-kinetic-energy', title: 'Use ratios for kinetic energy', source: 'client',
     chapter: 'work-energy-and-power', topic: 'kinetic-energy', figure: 'ratio',
@@ -305,6 +341,34 @@ const list = [
     options: ['$a/2$', '$a$', '$2a$', '$4a$'], answer: 2,
     solution: [r`$a = \frac{v^2}{r}$. Doubling $v$ multiplies $a$ by 4, and doubling $r$ divides it by 2.`, r`The new acceleration is $2a$.`],
     related: ['centripetal-acceleration', 'use-ratios-for-kinetic-energy'],
+  },
+
+  {
+    type: 'question-of-the-day', slug: 'when-force-doubles-and-mass-halves', title: 'Force doubles, mass halves', source: 'client',
+    chapter: 'laws-of-motion', topic: 'newtons-second-law',
+    summary: 'Use proportional reasoning with Newton’s second law.',
+    question: 'The net force on a body doubles and its mass halves. What happens to its acceleration?',
+    options: ['It becomes half', 'It becomes twice', 'It becomes four times', 'It is unchanged'], answer: 2,
+    solution: [r`$a = \frac{F}{m}$, so the new acceleration is $\frac{2F}{m/2} = 4a$.`],
+    related: ['newtons-second-law-with-friction', 'use-ratios-for-kinetic-energy'],
+  },
+  {
+    type: 'question-of-the-day', slug: 'acceleration-at-the-highest-point', title: 'Acceleration at the highest point', source: 'client',
+    chapter: 'motion-in-a-straight-line', topic: 'free-fall',
+    summary: 'A body is thrown straight up. What is its acceleration at the top?',
+    question: 'A body is projected vertically upwards. What is its acceleration at the highest point?',
+    options: ['Zero', '$g$, vertically downwards', '$g$, vertically upwards', 'It depends on the initial velocity'], answer: 1,
+    solution: ['The velocity is zero for an instant at the top, but gravity still acts.', r`The acceleration is $g$, vertically downwards, throughout the flight. This ignores air resistance.`],
+    related: ['zero-velocity-and-acceleration', 'maximum-height-of-a-vertical-launch'],
+  },
+  {
+    type: 'question-of-the-day', slug: 'zero-velocity-and-acceleration', title: 'Zero velocity, nonzero acceleration', source: 'client',
+    chapter: 'motion-in-a-straight-line', topic: 'free-fall',
+    summary: 'Can both be true at the same instant?',
+    question: 'Can a body have zero velocity and nonzero acceleration?',
+    options: ['Yes', 'No'], answer: 0,
+    solution: ['Acceleration is the rate of change of velocity, so it can act at the instant the velocity is zero.', 'A ball thrown straight up is an example. At its highest point it is momentarily at rest while gravity still accelerates it downwards.'],
+    related: ['acceleration-at-the-highest-point', 'challenge-a-falling-object'],
   },
 
   // ---------- Challenges ----------

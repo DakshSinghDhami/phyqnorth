@@ -10,12 +10,13 @@ const steps = ['Select', 'Account', 'Details', 'Review', 'Payment']
 
 function Shell({ step, title, lede, children, side = true }) {
   return (
-    <div className="wrap enrol">
+    <div className="wide enrol">
       <Seo title={title} noindex />
       {step !== undefined && (
-        <ol className="stepper" aria-label="Enrolment steps">
-          {steps.map((s, i) => <li key={s} className={i < step ? 'done' : ''} aria-current={i === step ? 'step' : undefined}>{s}</li>)}
-        </ol>
+        <>
+          <p className="step-note">Step {step + 1} of {steps.length}: {steps[step]}</p>
+          <div className="steps" aria-hidden="true"><span style={{ width: `${((step + 1) / steps.length) * 100}%` }} /></div>
+        </>
       )}
       <h1>{title}</h1>
       {lede && <p className="lede">{lede}</p>}
@@ -116,9 +117,9 @@ export function Identify() {
   return (
     <NeedBasket>
       <Shell step={1} title="Identify your student account" lede="Your selection will be retained.">
-        <div className="two-up">
-          <section><h2>New student?</h2><p>Create an account to continue. It takes a minute and is free.</p><Link className="btn btn-primary" to="/register" state={from}>Create account</Link></section>
-          <section><h2>Already registered?</h2><p>Sign in to add this to your existing account.</p><Link className="btn btn-secondary" to="/login" state={from}>Sign in</Link></section>
+        <div className="stack">
+          <p>New student? Create a free account to continue. Already registered? Sign in to add this to your existing account.</p>
+          <div className="actions"><Link className="btn btn-primary" to="/register" state={from}>Create account</Link><Link className="btn btn-secondary" to="/login" state={from}>Sign in</Link></div>
         </div>
       </Shell>
     </NeedBasket>
@@ -186,7 +187,7 @@ export function Review() {
               </Notice>
             )}
             <Check label={<>I have read the <Link to="/terms-and-conditions" target="_blank">Terms & Conditions</Link>, <Link to="/refund-policy" target="_blank">Cancellation & Refund Policy</Link>{t.printed && <> and <Link to="/shipping-policy" target="_blank">Shipping & Delivery Policy</Link></>}.</>} {...f.box('terms')} />
-            <button className="btn btn-primary">Proceed to payment</button>
+            <button className="btn btn-gold">Proceed to payment</button>
           </form>
         </Shell>
       )}
@@ -226,7 +227,7 @@ export function Confirmation() {
         <div className="narrow-form"><Lines t={order} />
           <h2>What happens next</h2>
           <p>View your order for invoice and access status. Each offering opens in My Academic Offerings when it is ready{order.printed && ', and printed notes are dispatched to your delivery address'}.</p>
-          <div className="actions"><Button to="/student/my-offerings">Go to My Offerings</Button><Button kind="secondary" to="/student/orders">View order</Button></div></div>
+          <div className="actions"><Button to="/student">Go to My Offerings</Button><Button kind="secondary" to="/student/orders">View order</Button></div></div>
       </Shell>
     )}</NeedOrder>
   )

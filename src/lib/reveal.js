@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-const targets = '.reveal, .band, .offer-rows > li, .res-list > li, .type-grid > li, .fig:not(.fig-hero)'
+const targets = '.reveal, .band, .home-list'
 
 /**
  * Fades blocks in once, the first time they scroll into view. Anything already on screen when
@@ -10,10 +10,8 @@ export function useReveal(root) {
   useEffect(() => {
     if (!root.current || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const io = new IntersectionObserver((entries) => {
-      let n = 0
       for (const e of entries) {
         if (!e.isIntersecting) continue
-        e.target.style.setProperty('--delay', `${Math.min(n++, 6) * 70}ms`)
         e.target.classList.replace('below', 'shown')
         io.unobserve(e.target)
       }

@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import Seo from '../components/Seo.jsx'
 import Figure from '../components/figures.jsx'
-import { Button, Check, Empty, Faq, Field, More, Notice, PageHead, rules, useForm } from '../components/ui.jsx'
+import { Button, Check, Empty, Faq, Field, More, Notice, PageHead, Rows, rules, useForm } from '../components/ui.jsx'
 import { Rich } from '../lib/math.jsx'
-import { answers, chapters, getChapter, getResource } from '../data/resources.js'
+import { answers, chapters, getResource } from '../data/resources.js'
 import { offerings } from '../data/catalogue.js'
 import { site } from '../data/site.js'
 import { useStore } from '../lib/store.jsx'
@@ -13,35 +13,35 @@ import { ResourceList } from './Universe.jsx'
 
 const A = ['Ask Agarwal Sir', '/ask-agarwal-sir']
 
-function AnswerList({ items }) {
-  return (
-    <ul className="res-list">
-      {items.map((x) => <li key={x.slug}><Link to={`/ask-agarwal-sir/answers/${x.slug}`}><h3>{x.title}</h3><p>{x.short}</p><span className="res-meta">{getChapter(x.chapter).name}{x.sample && ', editorial example'}</span></Link></li>)}
-    </ul>
-  )
-}
+const AnswerList = ({ items }) => <Rows items={items.map((x) => ({ to: `/ask-agarwal-sir/answers/${x.slug}`, title: x.title, text: x.short }))} />
 
 export function AskHome() {
   return (
     <>
       <Seo title="Ask Agarwal Sir | Physics Doubts and Answers | PhyQNorth" description="Explore published Physics answers and register to submit a specific academic doubt." />
-      <PageHead cover trail={[[A[0]]]} title="Stuck on a Physics question?" lede="Tell us where your reasoning stops. A clear question helps us understand whether you need help with a concept, a diagram or a calculation.">
-        <div className="actions"><Button to="/ask-agarwal-sir/submit">Submit a Question</Button><Button kind="secondary" to="/ask-agarwal-sir/answers">Browse Answers</Button></div>
+      <PageHead title="Ask Agarwal Sir" lede="Stuck on a Physics question? Tell us where your reasoning stops, so we know whether you need help with a concept, a diagram or a calculation.">
+        <Button to="/ask-agarwal-sir/submit">Submit a Question</Button>
       </PageHead>
-      <section className="wrap band pair">
-        <div><h2>Browse before asking</h2><p>Search published answers and featured questions. You may find an explanation that addresses the same difficulty.</p><More to="/ask-agarwal-sir/featured">Featured Questions</More></div>
+      <section className="wrap band">
+        <h2>Browse before asking</h2>
         <AnswerList items={answers} />
+        <More to="/ask-agarwal-sir/featured">Featured questions</More>
       </section>
-      <section className="wrap band pair">
-        <h2>What makes a question clear</h2>
-        <div className="qa-compare">
-          <div><h3>Hard to answer</h3><p>“I don’t understand lifts. Please explain.”</p></div>
-          <div><h3>Easy to answer</h3><p>“A lift moves up but slows down. I wrote N = m(g + a) and the answer is m(g − a). Which direction should I use for a?”</p></div>
-        </div>
+      <section className="wrap band">
+        <h2>Question guidelines</h2>
+        <ul className="bullets">
+          <li>Choose your class and chapter, then describe the question.</li>
+          <li>Show what you tried and say exactly where you got stuck.</li>
+          <li>Leave out personal information, and attach only material you may share.</li>
+        </ul>
       </section>
-      <section className="wrap band pair">
-        <h2>Questions students ask</h2>
-        <Faq items={[['Can I ask without paying?', 'Yes, after free registration, subject to submission limits.'], ['Who sees my question?', 'Suitable answers may be published after moderation and appropriate consent. You choose this separately on the form.'], ['Do paid students get priority?', 'Yes. Paid students receive priority.']]} />
+      <section className="wrap band">
+        <h2>Good to know</h2>
+        <Faq items={[
+          ['Can I ask without paying?', 'Yes, after free registration, subject to submission limits.'],
+          ['Who sees my question?', 'Suitable answers may be published after moderation and appropriate consent. You choose this separately on the form.'],
+          ['Do paid students get priority?', 'Yes. Paid students receive priority.'],
+        ]} />
       </section>
     </>
   )
@@ -49,19 +49,17 @@ export function AskHome() {
 
 export function Answers({ featured }) {
   const [q, setQ] = useState('')
-  const [chapter, setChapter] = useState('all')
   const all = featured ? answers.filter((a) => a.featured) : answers
-  const items = all.filter((a) => (chapter === 'all' || a.chapter === chapter) && `${a.title} ${a.short}`.toLowerCase().includes(q.trim().toLowerCase()))
+  const items = all.filter((a) => `${a.title} ${a.short}`.toLowerCase().includes(q.trim().toLowerCase()))
   const title = featured ? 'Featured Physics questions' : 'Physics questions and answers'
   return (
     <>
       <Seo title={title} description={featured ? 'Explore selected questions that illustrate useful reasoning or common misconceptions.' : 'Search published explanations by keyword, class or chapter.'} />
-      <PageHead trail={[A, [featured ? 'Featured questions' : 'Answers']]} title={title} lede={featured ? 'Explore selected questions that illustrate useful reasoning or common misconceptions.' : 'Search published explanations by keyword or chapter.'} />
+      <PageHead trail={[A, [title]]} title={title} lede={featured ? 'Explore selected questions that illustrate useful reasoning or common misconceptions.' : undefined} />
       <section className="wrap band">
         {!featured && (
           <div className="filters">
-            <Field label="Keyword" type="search" value={q} onChange={(e) => setQ(e.target.value)} />
-            <Field as="select" label="Chapter" value={chapter} onChange={(e) => setChapter(e.target.value)}><option value="all">All chapters</option>{chapters.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</Field>
+            <Field label="Search answers" type="search" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         )}
         {items.length ? <AnswerList items={items} /> : <Empty action={<Button to="/ask-agarwal-sir/submit">Submit a question</Button>}>No matching answers. Try another term or submit a question.</Empty>}
@@ -79,10 +77,11 @@ export function AnswerPage() {
       <PageHead trail={[A, ['Answers', '/ask-agarwal-sir/answers'], [x.title]]} title={x.title} lede={x.short}>
         {x.sample && <p className="small">This is an editorial example, not a question from a student.</p>}
       </PageHead>
-      <article className="wrap band with-side with-fig">
-        <div className="prose">{x.body.map((p) => <p key={p}><Rich>{p}</Rich></p>)}<h2>Related</h2><ResourceList items={x.related.map(getResource)} /></div>
-        <aside><Figure id={x.figure} /></aside>
+      <article className="wrap band stack">
+        <Figure id={x.figure} />
+        {x.body.map((p) => <p key={p}><Rich>{p}</Rich></p>)}
       </article>
+      <section className="wrap band"><h2>Keep going</h2><ResourceList items={x.related.map(getResource)} /></section>
     </>
   )
 }
@@ -115,8 +114,8 @@ export function AskForm() {
   return (
     <>
       <Seo title="Submit a Physics question" noindex />
-      <PageHead trail={[A, ['Submit a question']]} title="Submit a Physics question" lede="Choose your class and topic. Describe the question, show what you tried and explain where you got stuck." />
-      <div className="wrap band narrow">
+      <PageHead trail={[A, ['Submit a question']]} title="Submit a Physics question" lede="Describe the question, show what you tried and explain where you got stuck." />
+      <div className="wrap band">
         {sent ? (
           <Notice tone="good" title="Your question has been received." role="status">
             <p>Reference: {sent}. Check My Questions for updates.</p>
@@ -167,8 +166,8 @@ export function Contact() {
   return (
     <>
       <Seo title="Contact PhyQNorth | Programme and Student Support" description="Contact PhyQNorth for programme information, parent guidance, payment, order and technical support." />
-      <PageHead trail={[['Contact Us']]} title="How can we help?" lede="Choose the enquiry category that best describes your request. Include enough information for us to understand the issue." />
-      <div className="wrap band with-side">
+      <PageHead title="Contact Us" lede="How can we help? For a question about Physics itself, use Ask Agarwal Sir." />
+      <div className="wrap band">
         {sent ? (
           <Notice tone="good" title="Your enquiry has been received." role="status"><p>Reference: {sent}. Your enquiry is recorded for review.</p><Button kind="secondary" to="/">Return Home</Button></Notice>
         ) : (
@@ -193,11 +192,7 @@ export function Contact() {
             <button className="btn btn-primary">Submit Enquiry</button>
           </form>
         )}
-        <aside>
-          {(contact.phone || contact.email || contact.address) && <><h2>Reach us directly</h2>{Object.values(contact).filter(Boolean).map((c) => <p key={c}>{c}</p>)}</>}
-          <h2>Physics doubts</h2><p>For a question about Physics itself, use Ask Agarwal Sir.</p><More to="/ask-agarwal-sir">Ask Agarwal Sir</More>
-          <h2>Already a student?</h2><p>Sign in to raise a request about an order or your access.</p><More to="/student/support">Student Support</More>
-        </aside>
+        {(contact.phone || contact.email || contact.address) && <div className="after-form">{Object.values(contact).filter(Boolean).map((c) => <p key={c}>{c}</p>)}</div>}
       </div>
     </>
   )

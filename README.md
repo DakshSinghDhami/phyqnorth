@@ -1,6 +1,8 @@
 # PhyQNorth website
 
-React site built from the client's four V1.0 documents. The approved sitemap decides the routes.
+React site built from the client's V1.0 documents. The approved sitemap decides the routes, and the Brand &
+Visual Design Guidelines V1.0 (decisions 01 to 14) decide the look: logo, colours, Manrope and Inter, grid,
+buttons, Lucide icons and diagram colours. All of them are set at the top of `src/styles/site.css`.
 
 ## Run it
 
@@ -34,7 +36,8 @@ make every offering with `ready: false` accept enquiries only, as the requiremen
 ## Needed from the client before launch
 
 - Phone, email, hours, WhatsApp and social links. The site hides them until they are filled in.
-- The original logo file. The logo here is redrawn from the sitemap image.
+- PhyQNorth.webp, the original logo file. `public/logo.webp` is the copy inside the guidelines file, scaled down.
+- A decision on the browser tab icon. The guidelines allow no compact logo, so there is none.
 - A founder photo, the spelling Agarwal or Agrawal, exact degree titles, and approval of the founder message.
 - Batch dates, inclusions, sample pages, access periods, test rules, the question limit and courier charges.
 - Digital Notes for both classes costs 1,999, which is 1 rupee more than buying them separately. The documents keep it as approved but ask for confirmation.

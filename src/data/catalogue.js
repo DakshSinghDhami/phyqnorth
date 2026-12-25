@@ -10,7 +10,7 @@ export const offerings = [
     id: 'neet-physics-course',
     name: 'NEET Physics Course',
     short: 'Live online preparation for NEET 2027.',
-    path: '/academic-offerings/neet-physics-course',
+    path: '/offerings/neet-physics',
     title: 'Live online NEET Physics preparation',
     forWhom: 'For NEET 2027 aspirants who want guided preparation and practice applying concepts to questions.',
     use: 'The planned March and April 2027 programme focuses on recognising principles, choosing efficient methods and revising Physics for the examination.',
@@ -29,7 +29,7 @@ export const offerings = [
     id: 'fundamental-physics',
     name: 'Fundamental Physics',
     short: 'Chapterwise foundations for Class XI and XII.',
-    path: '/academic-offerings/fundamental-physics',
+    path: '/offerings/fundamental',
     title: 'Build a stronger Physics foundation',
     forWhom: 'For Class XI and XII students and NEET aspirants who need to revisit core concepts.',
     use: 'Work chapter by chapter through the principles and mathematical relationships that underpin Physics. Connect definitions with diagrams and numerical applications.',
@@ -51,7 +51,7 @@ export const offerings = [
     id: 'neet-test-series',
     name: 'NEET Test Series',
     short: 'Timed examination practice in Physics.',
-    path: '/academic-offerings/neet-test-series',
+    path: '/offerings/test-series',
     title: 'Practise NEET Physics under examination conditions',
     forWhom: 'For NEET aspirants who want to identify gaps and improve their approach to timed questions.',
     use: 'Use each test to distinguish conceptual errors from calculation errors and time management problems. Review the reasoning behind incorrect answers before attempting another test.',
@@ -69,7 +69,7 @@ export const offerings = [
     id: 'premium-offline-classes',
     name: 'Premium Offline Classes',
     short: 'In person NEET Physics learning.',
-    path: '/academic-offerings/premium-offline-classes',
+    path: '/offerings/offline-classes',
     title: 'In person Physics preparation for NEET',
     forWhom: 'For NEET aspirants seeking classroom based learning.',
     use: 'Explore scheduled classroom sessions focused on Physics concepts and problem solving. Confirm that the location and timing suit your preparation before booking.',
@@ -88,7 +88,7 @@ export const offerings = [
     id: 'digital-notes',
     name: 'Digital Physics Notes',
     short: 'Notes for study and revision on a device.',
-    path: '/academic-offerings/physics-notes/digital',
+    path: '/offerings/physics-notes/digital',
     title: 'Physics notes for digital study and revision',
     forWhom: 'For students who prefer studying on a compatible device.',
     use: 'Use organised explanations, equations, illustrations and worked examples to revisit topics. Study a concept, close the notes and try explaining it in your own words.',
@@ -112,7 +112,7 @@ export const offerings = [
     id: 'printed-notes',
     name: 'Printed Physics Notes',
     short: 'Notes on paper, delivered by courier.',
-    path: '/academic-offerings/physics-notes/printed',
+    path: '/offerings/physics-notes/printed',
     title: 'Printed Physics notes for focused revision',
     forWhom: 'For students who prefer studying from paper and annotating their learning material.',
     use: 'Keep a physical reference beside your practice notebook. Revisit definitions and derivations, mark difficult topics and use the examples to guide independent practice.',
@@ -157,3 +157,9 @@ export const priceRange = (o) => {
   const low = Math.min(...o.variants.map((v) => v.price))
   return o.variants.length > 1 ? `from ${rupees(low)}` : rupees(low)
 }
+
+/** What visitors see as five offerings: the two notes formats share one card and one page. */
+export const offeringCards = [
+  ...offerings.filter((o) => !o.notes),
+  { id: 'physics-notes', name: 'Physics Notes', short: 'Digital or printed notes for Class XI and XII.', path: '/offerings/physics-notes', variants: offerings.filter((o) => o.notes).flatMap((o) => o.variants) },
+]
