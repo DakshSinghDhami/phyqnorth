@@ -13,7 +13,7 @@ export function OfferingsIndex() {
   return (
     <>
       <Seo title="NEET Physics Courses, Tests and Notes | PhyQNorth" description="Compare five Physics offerings for NEET and Class XI and XII, including live courses, test series and digital or printed notes." schema={crumbSchema([['Academic Offerings', '/academic-offerings']])} />
-      <PageHead trail={[['Academic Offerings']]} title="Choose the right support for your preparation"
+      <PageHead cover trail={[['Academic Offerings']]} title="Choose the right support for your preparation"
         lede="If your basics are weak, start with Fundamental Physics. If you understand the chapters but need examination practice, consider the NEET Test Series. If you need guided preparation, explore the flagship course." />
       <section className="wrap band">
         <h2 className="sr">Compare offerings</h2>
@@ -61,7 +61,7 @@ export function OfferingPage({ id }) {
   return (
     <>
       <Seo title={o.flagship ? 'NEET Physics Course 2027, Live Online' : o.name} description={o.description} schema={crumbSchema(trail)} />
-      <PageHead trail={trail} title={o.title} lede={o.forWhom} />
+      <PageHead cover trail={trail} title={o.title} lede={o.forWhom} />
       <div className="wrap band with-side offering">
         <div className="prose">
           <h2>How to use this offering</h2>
@@ -108,7 +108,7 @@ export function NotesHub() {
   return (
     <>
       <Seo title="Class XI and XII Physics Notes | PhyQNorth" description="Compare digital and printed Physics notes for Class XI and XII, with class options and transparent pricing." schema={crumbSchema([['Academic Offerings', '/academic-offerings'], ['Physics Notes', '/academic-offerings/physics-notes']])} />
-      <PageHead trail={[['Academic Offerings', '/academic-offerings'], ['Physics Notes']]} title="A reference you can return to"
+      <PageHead cover trail={[['Academic Offerings', '/academic-offerings'], ['Physics Notes']]} title="A reference you can return to"
         lede="Physics notes are most useful when they help you reconstruct an idea rather than memorise a page. Explore explanations, formulas and worked examples from the academic material developed by Agarwal Sir." />
       <section className="wrap band">
         <div className="split-head"><h2>Digital or printed?</h2><p>Digital notes suit device based revision. Printed notes suit students who prefer paper. Choose Class XI, Class XII or both in either format.</p></div>

@@ -13,7 +13,7 @@ export function About() {
   return (
     <>
       <Seo title="About PhyQNorth | Physics Learning for NEET" description="Learn about PhyQNorth, its focus on Physics education and its approach to conceptual clarity and efficient problem solving." />
-      <PageHead trail={[['About PhyQNorth']]} title="Physics deserves a method of its own"
+      <PageHead cover trail={[['About PhyQNorth']]} title="Physics deserves a method of its own"
         lede="Physics asks you to move between words, diagrams, equations and numbers. PhyQNorth is a specialised education initiative built around that process, with NEET Physics at the centre." />
       <div className="wrap band translate">
         <div><h2>Words</h2><p>A car goes around a bend at 10 m/s. The bend has a radius of 20 m. What is its acceleration?</p></div>
@@ -40,7 +40,7 @@ export function Founder() {
     <>
       <Seo title="J. K. Agarwal | Founder of PhyQNorth" description="Meet J. K. Agarwal, engineering graduate and postgraduate from IIT Roorkee, ISB PGPMAX alumnus and author of Physics study notes."
         schema={{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: 'J. K. Agarwal', jobTitle: 'Founder and academic mentor' } }} />
-      <PageHead trail={[['About PhyQNorth', '/about'], ['Meet Agarwal Sir']]} title="J. K. Agarwal" lede="Founder and academic mentor. Agarwal Sir combines an engineering education with experience in government and corporate organisations." />
+      <PageHead cover trail={[['About PhyQNorth', '/about'], ['Meet Agarwal Sir']]} title="J. K. Agarwal" lede="Founder and academic mentor. Agarwal Sir combines an engineering education with experience in government and corporate organisations." />
       <div className="wrap band with-side">
         <div className="prose">
           <p>His interest in Physics led him to develop study notes for students preparing for school examinations and competitive entrance tests.</p>
@@ -74,7 +74,7 @@ export function Philosophy() {
   return (
     <>
       <Seo title="Understand Physics and Solve Faster | PhyQNorth" description="Explore a Physics learning method based on conceptual clarity, diagrams, efficient calculations and NEET application." />
-      <PageHead trail={[['About PhyQNorth', '/about'], ['Academic Philosophy']]} title="Understand Better. Solve Faster." lede="A good solution begins before the arithmetic. Read the question, identify the system and decide which law applies." />
+      <PageHead cover trail={[['About PhyQNorth', '/about'], ['Academic Philosophy']]} title="Understand Better. Solve Faster." lede="A good solution begins before the arithmetic. Read the question, identify the system and decide which law applies." />
       <section className="wrap band beside">
         <div><h2>Make the concept visible</h2><p>Draw a free body diagram for forces, mark directions for vectors and label circuit nodes before writing equations.</p><p>Move the slider and watch the normal reaction shrink as the incline gets steeper, while the weight stays the same.</p></div>
         <Figure id="incline" />
@@ -105,7 +105,7 @@ export function Parents() {
   return (
     <>
       <Seo title="Parent Corner | NEET Physics Guidance | PhyQNorth" description="Understand Physics learning options, fees and academic approach before choosing support for your child." />
-      <PageHead trail={[['Parent Corner']]} title="Supporting your child’s Physics preparation" lede="A student may need help understanding a concept, applying it to questions or managing time. These difficulties call for different kinds of practice." />
+      <PageHead cover trail={[['Parent Corner']]} title="Supporting your child’s Physics preparation" lede="A student may need help understanding a concept, applying it to questions or managing time. These difficulties call for different kinds of practice." />
       <section className="wrap band">
         <div className="split-head"><h2>Choose support thoughtfully</h2><p>Ask your child which part of a recent question was difficult before choosing a programme.</p></div>
         <ul className="offer-rows">

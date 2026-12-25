@@ -102,7 +102,7 @@ export function Orbit({ hero }) {
           {Array.from({ length: 72 }, (_, i) => {
             const t = (i * 5 * Math.PI) / 180, long = i % 18 === 0, mid = i % 6 === 0
             const inner = long ? 226 : mid ? 233 : 239
-            return <line key={i} className={long ? 'long' : ''} x1={inner * Math.sin(t)} y1={-inner * Math.cos(t)} x2={246 * Math.sin(t)} y2={-246 * Math.cos(t)} />
+            return <line key={i} style={{ '--i': i }} className={long ? 'long' : ''} x1={inner * Math.sin(t)} y1={-inner * Math.cos(t)} x2={246 * Math.sin(t)} y2={-246 * Math.cos(t)} />
           })}
           <path d="M0 -258 8 -243 -8 -243z" className="north" />
         </g>

@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { footerNav, legalNav, mainNav, site } from '../data/site.js'
 import { useStore } from '../lib/store.jsx'
+import { useReveal } from '../lib/reveal.js'
 import { Logo } from './ui.jsx'
 
 function NavItem({ item }) {
@@ -46,6 +47,7 @@ function Header() {
     <header className="site-head">
       <div className="utility">
         <ul className="wrap">
+          {site.preview && <li className="utility-note">Development preview: accounts, forms and payments are simulated</li>}
           <li><Link to="/parent-corner">Parent Corner</Link></li>
           <li><Link to="/contact">Contact Us</Link></li>
           <li><Link to={account[1]}>{account[0]}</Link></li>
@@ -113,36 +115,28 @@ function Footer({ simple }) {
   )
 }
 
-function PreviewBar() {
-  const [hidden, setHidden] = useState(() => sessionStorage.getItem('preview-bar') === 'off')
-  if (!site.preview || hidden) return null
-  return (
-    <div className="preview-bar" role="note">
-      <p><strong>Development preview.</strong> Accounts, forms and payments are simulated and stay in this browser.</p>
-      <button type="button" onClick={() => { sessionStorage.setItem('preview-bar', 'off'); setHidden(true) }}>Hide</button>
-    </div>
-  )
-}
-
 export default function Layout() {
   const { pathname, hash } = useLocation()
   const main = useRef(null)
   const first = useRef(true)
+  useReveal(main)
+  // Account and checkout screens keep their frame; every other page fades in as a whole.
+  const frame = pathname.startsWith('/student') ? 'student' : pathname
   useEffect(() => {
     if (first.current) { first.current = false; return }
     if (hash) return
-    window.scrollTo(0, 0)
+    window.scrollTo({ top: 0, behavior: 'instant' })
     main.current?.focus({ preventScroll: true })
   }, [pathname, hash])
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
+      {site.preview && <p className="preview-line">Development preview: accounts, forms and payments are simulated</p>}
       <Header />
       <main id="main" ref={main} tabIndex={-1}>
-        <Suspense fallback={<div className="loading wrap" aria-busy="true">Loading…</div>}><Outlet /></Suspense>
+        <Suspense fallback={<div className="loading wrap" aria-busy="true">Loading…</div>}><div className="page" key={frame}><Outlet /></div></Suspense>
       </main>
       <Footer simple={pathname.startsWith('/enrol')} />
-      <PreviewBar />
     </>
   )
 }

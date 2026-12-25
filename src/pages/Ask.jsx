@@ -25,7 +25,7 @@ export function AskHome() {
   return (
     <>
       <Seo title="Ask Agarwal Sir | Physics Doubts and Answers | PhyQNorth" description="Explore published Physics answers and register to submit a specific academic doubt." />
-      <PageHead trail={[[A[0]]]} title="Stuck on a Physics question?" lede="Tell us where your reasoning stops. A clear question helps us understand whether you need help with a concept, a diagram or a calculation.">
+      <PageHead cover trail={[[A[0]]]} title="Stuck on a Physics question?" lede="Tell us where your reasoning stops. A clear question helps us understand whether you need help with a concept, a diagram or a calculation.">
         <div className="actions"><Button to="/ask-agarwal-sir/submit">Submit a Question</Button><Button kind="secondary" to="/ask-agarwal-sir/answers">Browse Answers</Button></div>
       </PageHead>
       <section className="wrap band pair">

@@ -41,15 +41,31 @@ export const crumbSchema = (trail) => ({
   itemListElement: [['Home', '/'], ...trail].map(([name, to], i) => ({ '@type': 'ListItem', position: i + 1, name, ...(to && { item: site.url + to }) })),
 })
 
-export function PageHead({ trail, title, lede, children }) {
+/** The compass dial from the homepage, used large and cropped as a backdrop. */
+export function Dial() {
   return (
-    <header className="page-head wrap">
+    <svg className="backdrop-dial" viewBox="-250 -250 500 500" aria-hidden="true">
+      {Array.from({ length: 72 }, (_, i) => (
+        <line key={i} y1={i % 18 === 0 ? -218 : i % 6 === 0 ? -228 : -236} y2="-246" transform={`rotate(${i * 5})`} />
+      ))}
+      <circle r="150" />
+      <circle className="bead" cy="-150" r="9" />
+    </svg>
+  )
+}
+
+/** `cover` gives the main landing pages a tall, full-width opening. */
+export function PageHead({ trail, title, lede, children, cover }) {
+  const inner = (
+    <>
       {trail && <Crumbs trail={trail} />}
       <h1>{title}</h1>
       {lede && <p className="lede">{lede}</p>}
       {children}
-    </header>
+    </>
   )
+  if (cover) return <header className="cover"><Dial /><div className="page-head wrap">{inner}</div></header>
+  return <header className="page-head wrap">{inner}</header>
 }
 
 export function Faq({ items }) {

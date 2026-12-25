@@ -44,7 +44,7 @@ export function UniverseHome() {
   return (
     <>
       <Seo title="Physics Universe | Free Physics Learning Resources" description="Explore Physics definitions, concepts, calculations, practice questions and study guidance for Class XI, XII and NEET." schema={crumbSchema([U])} />
-      <PageHead trail={[[U[0]]]} title="Explore Physics at your own pace" lede="Look up a definition when you forget a term. Read a worked example when an equation seems abstract. Try a question when you want to check whether you have understood the idea."><SearchBox /></PageHead>
+      <PageHead cover trail={[[U[0]]]} title="Explore Physics at your own pace" lede="Look up a definition when you forget a term. Read a worked example when an equation seems abstract. Try a question when you want to check whether you have understood the idea."><SearchBox /></PageHead>
       <section className="wrap band">
         <h2>Find your starting point</h2>
         <ul className="type-grid">
@@ -113,7 +113,7 @@ export function LevelPage({ level }) {
   return (
     <>
       <Seo title={l.seo} description={l.intro} />
-      <PageHead trail={[U, [l.name]]} title={l.name} lede={l.intro}>
+      <PageHead cover trail={[U, [l.name]]} title={l.name} lede={l.intro}>
         {level === 'neet' && <p className="small">Official syllabus: <a href="https://neet.nta.nic.in/">neet.nta.nic.in</a> and <a href="https://www.nmc.org.in/">nmc.org.in</a></p>}
       </PageHead>
       <section className="wrap band"><h2>Browse chapters</h2>
