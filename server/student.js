@@ -53,7 +53,7 @@ export function studentRoutes(ctx) {
     const lines = await ownedLines(db, req.user.id)
     const [classes, materials, tests] = await Promise.all([
       db.all(`select c.*, a.joined_at from classes c left join attendance a on a.class_id = c.id and a.user_id = $1 where not c.cancelled or c.starts_at > now() - interval '1 day' order by c.starts_at`, req.user.id),
-      db.all('select id, offering_id, level, chapter, title, description, url is not null as link from materials where published order by position, created_at'),
+      db.all('select id, offering_id, level, chapter, title, description, url is not null as link, sample from materials where published order by position, created_at'),
       listTests(db, req.user, lines),
     ])
     res.json({
@@ -61,7 +61,7 @@ export function studentRoutes(ctx) {
         id: c.id, offering: c.offering_id, title: c.title, description: c.description, startsAt: c.starts_at, minutes: c.minutes, venue: c.venue, cancelled: c.cancelled,
         online: !!c.join_url, recording: !!c.recording_url, attended: !!c.joined_at, sample: c.sample,
       })),
-      materials: materials.filter((m) => covers(lines, m)).map((m) => ({ id: m.id, offering: m.offering_id, level: m.level, chapter: m.chapter, title: m.title, description: m.description, link: m.link })),
+      materials: materials.filter((m) => covers(lines, m)).map((m) => ({ id: m.id, offering: m.offering_id, level: m.level, chapter: m.chapter, title: m.title, description: m.description, link: m.link, sample: m.sample })),
       tests, joinEarly: JOIN_EARLY,
     })
   })

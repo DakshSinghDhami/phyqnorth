@@ -1,17 +1,19 @@
 /* Taking a test and reading the result. The server keeps the time; this page only shows it. */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import Cover from '../components/Cover.jsx'
 import Seo from '../components/Seo.jsx'
 import { Button, Loaded, Notice, date, useAction } from '../components/ui.jsx'
 import { getChapter } from '../data/resources.js'
 import { api, useApi } from '../lib/api.js'
 import { Rich } from '../lib/math.jsx'
+import { Ring, useLearning } from './Account.jsx'
 
 const clock = (s) => [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].filter((n, i) => i || n).map((n) => String(n).padStart(2, '0')).join(':')
 
 export function TestIntro() {
   const { id } = useParams()
-  const learning = useApi('/learning')
+  const learning = useLearning()
   const nav = useNavigate()
   const act = useAction()
   const start = () => act.run(async () => nav(`/student/attempt/${(await api(`/tests/${id}/start`, {})).id}`, { replace: true }))
@@ -22,15 +24,16 @@ export function TestIntro() {
       return (
         <>
           <Seo title={t.title} noindex />
-          <header className="dash-head"><h1>{t.title}</h1></header>
-          <ul className="bullets">
-            <li>{t.count} questions in {t.minutes} minutes.</li>
-            <li>{t.right} marks for a correct answer{t.wrong > 0 && `, minus ${t.wrong} for a wrong one`}. No marks for a question left out.</li>
-            <li>{t.attemptsAllowed === 1 ? 'You can take this test once.' : `You can take this test ${t.attemptsAllowed} times.`}</li>
-            <li>The clock keeps running if you close the page. Your answers are saved as you choose them, and the test is handed in when the time ends.</li>
-          </ul>
-          {t.instructions && t.instructions.split(/\n+/).map((p) => <p key={p}>{p}</p>)}
-          <div className="actions"><Button onClick={start} disabled={act.busy}>{t.state === 'resume' ? 'Continue test' : 'Start test'}</Button><Button kind="quiet" to="/student/tests">Not now</Button></div>
+          <div className="tile course">
+            <Cover about={t.title.replace(/test/gi, '')} offering="neet-test-series" />
+            <div>
+              <h1>{t.title}</h1>
+              <dl className="facts-row"><div><dt>Questions</dt><dd>{t.count}</dd></div><div><dt>Minutes</dt><dd>{t.minutes}</dd></div><div><dt>Marks</dt><dd>+{t.right}{t.wrong > 0 && ` / −${t.wrong}`}</dd></div></dl>
+              {t.instructions && t.instructions.split(/\n+/).map((p) => <p key={p}>{p}</p>)}
+              <p>{t.attemptsAllowed === 1 ? 'You can take this test once.' : `You can take this test ${t.attemptsAllowed} times.`} The clock keeps running if you close the page. Your answers are saved as you choose them.</p>
+              <div className="actions"><Button onClick={start} disabled={act.busy}>{t.state === 'resume' ? 'Continue test' : 'Start test'}</Button><Button kind="quiet" to="/student/tests">Not now</Button></div>
+            </div>
+          </div>
           {act.problem}
         </>
       )
@@ -157,7 +160,7 @@ export function Result() {
   return (
     <Loaded from={data}>{(d) => {
       if (!d.submitted) return <Notice title="This test is still open"><Button to={`/student/attempt/${id}`}>Continue test</Button></Notice>
-      if (d.waiting) return <><header className="dash-head"><h1>{d.title}</h1></header><Notice tone="good" title="Your test has been handed in."><p>We will tell you when the result is released.</p><Button to="/student/tests">My Tests</Button></Notice></>
+      if (d.waiting) return <><header className="desk-head"><div><h1>{d.title}</h1></div></header><Notice tone="good" title="Your test has been handed in."><p>We will tell you when the result is released.</p><Button to="/student/tests">My Tests</Button></Notice></>
       const r = d.result
       const chapters = {}
       for (const q of d.questions) {
@@ -169,17 +172,18 @@ export function Result() {
       return (
         <>
           <Seo title={`Result: ${d.title}`} noindex />
-          <header className="dash-head"><h1>{d.title}</h1><p className="lede">Handed in on {date(d.submitted)}</p></header>
-          <dl className="score">
-            <div><dt>Score</dt><dd>{r.score}<small> of {r.max}</small></dd></div><div><dt>Correct</dt><dd>{r.correct}</dd></div><div><dt>Wrong</dt><dd>{r.wrong}</dd></div><div><dt>Left out</dt><dd>{r.skipped}</dd></div>
-          </dl>
+          <header className="desk-head"><div><h1>{d.title}</h1><p>Handed in on {date(d.submitted)}</p></div></header>
+          <div className="tile result">
+            <Ring value={r.score} max={r.max} big />
+            <dl className="facts-row"><div><dt>Score</dt><dd>{r.score}<small> of {r.max}</small></dd></div><div><dt>Correct</dt><dd>{r.correct}</dd></div><div><dt>Wrong</dt><dd>{r.wrong}</dd></div><div><dt>Left out</dt><dd>{r.skipped}</dd></div></dl>
+          </div>
           {names.length > 0 && (
-            <section className="dash-sec"><h2>By chapter</h2>
-              <table className="mini-table"><tbody>{names.map((c) => <tr key={c}><th scope="row">{getChapter(c) ? <Link to={`/physics-universe/chapters/${c}`}>{getChapter(c).name}</Link> : c}</th><td className="num">{chapters[c].right} of {chapters[c].total}</td></tr>)}</tbody></table>
+            <section className="desk-sec"><header><h2>By chapter</h2></header>
+              <ul className="tile sheet bars">{names.map((c) => <li key={c}><span>{getChapter(c) ? <Link to={`/physics-universe/chapters/${c}`}>{getChapter(c).name}</Link> : c}</span><progress max={chapters[c].total} value={chapters[c].right} aria-hidden="true" /><b className="num">{chapters[c].right} of {chapters[c].total}</b></li>)}</ul>
             </section>
           )}
-          <section className="dash-sec"><h2>Questions and solutions</h2>
-            <ol className="review-list">
+          <section className="desk-sec"><header><h2>Questions and solutions</h2></header>
+            <ol className="tile sheet review-list">
               {d.questions.map((q, i) => {
                 const mine = d.answers[q.id]
                 return (

@@ -15,6 +15,8 @@ globalThis.Buffer ??= Buffer
 
 const found = import.meta.glob('../../server/migrations/*.sql', { query: '?raw', import: 'default', eager: true })
 const migrations = Object.entries(found).map(([path, sql]) => [path.split('/').pop(), sql])
+// Raise this when the first contents change: older copies in visitors' browsers are then made anew.
+const VERSION = 2
 const config = { production: false, url: window.location.origin, mail: {}, payments: 'test' }
 
 /** Sends one request to the server code. `cookie` is the session of whoever asks. */
@@ -61,13 +63,13 @@ async function open() {
   const prepare = (again) => navigator.locks.request('pqn-demo', async () => {
     if (again) await fresh()
     await migrate(db, migrations)
-    if (await db.one(`select key from settings where key = 'demo'`)) return
-    if (await db.one('select id from users limit 1')) { // an earlier visit was closed halfway
+    if ((await db.one(`select value from settings where key = 'demo'`))?.value === VERSION) return
+    if (await db.one('select id from users limit 1')) { // an older copy, or a visit that was closed halfway
       await fresh()
       await migrate(db, migrations)
     }
     await seed(send)
-    await db.all(`insert into settings (key, value) values ('demo', 'true')`)
+    await db.all(`insert into settings (key, value) values ('demo', $1::jsonb)`, JSON.stringify(VERSION))
     await pg.syncToFs()
   })
   await prepare(false)

@@ -62,7 +62,7 @@ function Header() {
   )
 }
 
-function Footer() {
+function Footer({ slim }) {
   useStore() // contact details can change while the page is open
   const { contact, social } = site
   const direct = [
@@ -72,12 +72,12 @@ function Footer() {
     ...Object.entries({ YouTube: social.youtube, Instagram: social.instagram, Facebook: social.facebook, LinkedIn: social.linkedin }).filter(([, u]) => u),
   ].filter(Boolean)
   return (
-    <footer className="site-foot">
+    <footer className={slim ? 'site-foot slim' : 'site-foot'}>
       <div className="wide">
-        <div className="foot-main">
+        {!slim && <div className="foot-main">
           {footerNav.map(([title, links]) => <nav key={title} aria-label={title}><h2>{title}</h2><ul>{links.map(([l, to]) => <li key={to}><Link to={to}>{l}</Link></li>)}</ul></nav>)}
-        </div>
-        {direct.length > 0 && <ul className="foot-direct">{direct.map(([l, u]) => <li key={l}><a href={u}>{l}</a></li>)}</ul>}
+        </div>}
+        {!slim && direct.length > 0 && <ul className="foot-direct">{direct.map(([l, u]) => <li key={l}><a href={u}>{l}</a></li>)}</ul>}
         <div className="foot-small">
           <ul>{legalNav.map(([l, to]) => <li key={to}><Link to={to}>{l}</Link></li>)}</ul>
           <p>© {new Date().getFullYear()} PhyQNorth. All rights reserved.</p>
@@ -125,7 +125,7 @@ export default function Layout() {
       <main id="main" ref={main} tabIndex={-1}>
         <Guard at={pathname}><Suspense fallback={<div className="loading wrap" aria-busy="true">Loading…</div>}><div className="page" key={frame}>{__DEMO__ ? <DemoFrame><Outlet /></DemoFrame> : <Outlet />}</div></Suspense></Guard>
       </main>
-      <Footer />
+      <Footer slim={frame === 'student' || frame === 'admin'} />
     </>
   )
 }
