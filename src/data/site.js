@@ -1,5 +1,5 @@
 /*
- * Site-wide settings. Everything the client still has to confirm is null here,
+ * Site-wide settings. Whatever the client still has to confirm is null here,
  * and the site hides whatever is null instead of showing a made-up value.
  */
 export const site = {
@@ -8,14 +8,10 @@ export const site = {
   tagline: 'Master Physics. Crack NEET.',
   strapline: 'Understand Better. Solve Faster.',
 
-  // Shows the "development preview" bar. Set to false for a real launch.
+  // Hides the draft pages from search engines. Set to false for the real launch.
   preview: true,
 
-  // 'test'  checkout runs with simulated payments, so every journey can be tried.
-  // 'off'   offerings whose `ready` flag is false in catalogue.js accept enquiries only.
-  // Real payments need a server and the payment provider. See README.md.
-  paymentMode: 'test',
-
+  // Filled in from the admin area (Settings). Whatever is still empty stays hidden.
   contact: { phone: null, whatsapp: null, email: null, hours: null, address: null },
   social: { youtube: null, instagram: null, facebook: null, linkedin: null },
 
@@ -26,7 +22,7 @@ export const site = {
   // Put the approved photo in public/ and set e.g. '/agarwal-sir.jpg'.
   founderPhoto: null,
 
-  questionLimits: { registered: 3 }, // open questions at a time; the client has to confirm the number
+  questionLimit: 3, // open questions at a time on a free account, until it is changed in the admin area
   attachment: { maxBytes: 5 * 1024 * 1024, types: ['image/jpeg', 'image/png', 'application/pdf'] },
 }
 

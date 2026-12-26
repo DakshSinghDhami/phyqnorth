@@ -11,13 +11,18 @@ const off = () => import('./pages/Offerings.jsx')
 const uni = () => import('./pages/Universe.jsx')
 const ask = () => import('./pages/Ask.jsx')
 const acc = () => import('./pages/Account.jsx')
+const access = () => import('./pages/Access.jsx')
+const paper = () => import('./pages/TestPaper.jsx')
 const enr = () => import('./pages/Enrol.jsx')
 
 const [About, Founder, Philosophy, Parents, FaqPage, Legal, Sitemap, NotFound] = ['About', 'Founder', 'Philosophy', 'Parents', 'FaqPage', 'Legal', 'Sitemap', 'NotFound'].map((n) => pick(inst, n))
 const [OfferingsIndex, OfferingPage, NotesHub] = ['OfferingsIndex', 'OfferingPage', 'NotesHub'].map((n) => pick(off, n))
 const [UniverseHome, TypePage, LevelPage, ChapterPage, TopicPage, ResourcePage, SearchPage] = ['UniverseHome', 'TypePage', 'LevelPage', 'ChapterPage', 'TopicPage', 'ResourcePage', 'SearchPage'].map((n) => pick(uni, n))
 const [AskHome, Answers, AnswerPage, AskForm, Contact] = ['AskHome', 'Answers', 'AnswerPage', 'AskForm', 'Contact'].map((n) => pick(ask, n))
-const [Login, Register, StudentLayout, Dashboard, Courses, Tests, Notes, Notifications, MyQuestions, Saved, Orders, Profile, Support] = ['Login', 'Register', 'StudentLayout', 'Dashboard', 'Courses', 'Tests', 'Notes', 'Notifications', 'MyQuestions', 'Saved', 'Orders', 'Profile', 'Support'].map((n) => pick(acc, n))
+const [Login, Register, Forgot, Welcome] = ['Login', 'Register', 'Forgot', 'Welcome'].map((n) => pick(access, n))
+const [StudentLayout, Dashboard, Courses, Tests, Notes, Notifications, MyQuestions, Saved, Orders, OrderPage, Profile, Support] = ['StudentLayout', 'Dashboard', 'Courses', 'Tests', 'Notes', 'Notifications', 'MyQuestions', 'Saved', 'Orders', 'OrderPage', 'Profile', 'Support'].map((n) => pick(acc, n))
+const [TestIntro, Attempt, Result] = ['TestIntro', 'Attempt', 'Result'].map((n) => pick(paper, n))
+const Admin = pick(() => import('./pages/admin/Admin.jsx'), 'Admin')
 const [Select, Identify, Details, Review, Payment, Confirmation, Pending, Failed] = ['Select', 'Identify', 'Details', 'Review', 'Payment', 'Confirmation', 'Pending', 'Failed'].map((n) => pick(enr, n))
 
 // Addresses follow the approved sitemap. The longer ones used in the content document lead to the same pages.
@@ -80,18 +85,25 @@ export default function App() {
 
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
+        <Route path="forgot-password" element={<Forgot />} />
         <Route path="student" element={<RequireStudent><StudentLayout /></RequireStudent>}>
           <Route index element={<Dashboard />} />
           <Route path="courses" element={<Courses />} />
+          <Route path="welcome" element={<Welcome />} />
           <Route path="tests" element={<Tests />} />
+          <Route path="tests/:id" element={<TestIntro />} />
+          <Route path="results/:id" element={<Result />} />
           <Route path="notes" element={<Notes />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="my-questions" element={<MyQuestions />} />
           <Route path="saved-resources" element={<Saved />} />
           <Route path="orders" element={<Orders />} />
+          <Route path="orders/:id" element={<OrderPage />} />
           <Route path="profile" element={<Profile />} />
           <Route path="support" element={<Support />} />
         </Route>
+
+        <Route path="student/attempt/:id" element={<RequireStudent><Attempt /></RequireStudent>} />
 
         <Route path="enrol">
           <Route index element={<Select />} />
@@ -107,6 +119,7 @@ export default function App() {
         {['privacy-policy', 'terms-and-conditions', 'refund-policy', 'shipping-policy', 'disclaimer'].map((s) => <Route key={s} path={s} element={<Legal key={s} slug={s} />} />)}
         <Route path="sitemap" element={<Sitemap />} />
         {Object.entries(moved).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
+        <Route path="admin/*" element={<Admin />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

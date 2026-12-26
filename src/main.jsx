@@ -6,12 +6,14 @@ import '@fontsource-variable/inter/wght.css'
 import './styles/math.css'
 import './styles/site.css'
 import App from './App.jsx'
-import { StoreProvider } from './lib/store.jsx'
+import { StoreProvider, loadInitial } from './lib/store.jsx'
+
+const initial = await loadInitial()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <StoreProvider><App /></StoreProvider>
+      <StoreProvider initial={initial}><App /></StoreProvider>
     </BrowserRouter>
   </StrictMode>,
 )

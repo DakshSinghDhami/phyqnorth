@@ -405,14 +405,15 @@ const list = [
 ]
 
 const chapterLevel = Object.fromEntries(chapters.map((c) => [c.slug, c.level]))
-export const resources = list.map((x) => ({
+const complete = (x) => ({
   ...x,
   id: x.slug,
   level: x.chapter ? chapterLevel[x.chapter] : null,
   path: `/physics-universe/${x.type}/${x.slug}`,
   access: 'public',
-  reviewedBy: null,
-}))
+  reviewedBy: x.reviewedBy ?? null,
+})
+export const resources = list.map(complete)
 
 export const getType = (id) => types.find((t) => t.id === id)
 export const getResource = (slug) => resources.find((x) => x.slug === slug)
@@ -464,3 +465,40 @@ export const answers = [
     related: ['centripetal-acceleration'],
   },
 ]
+
+/**
+ * Turns an item written in the admin area into the shape used above. The text has one paragraph for
+ * each blank line; a line can start with "# " (heading), "- " (list), "! " (condition) or "> " (example).
+ */
+function fromEditor(type, slug, d) {
+  const lines = (t) => (t || '').split('\n').map((x) => x.trim()).filter(Boolean)
+  const body = (d.text || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).map((block) => {
+    const rows = lines(block)
+    if (block.startsWith('# ')) return { h: block.slice(2) }
+    if (block.startsWith('! ')) return { note: block.slice(2) }
+    if (block.startsWith('> ')) return { example: rows[0].slice(2), steps: rows.slice(1) }
+    if (rows.every((x) => x.startsWith('- '))) return { list: rows.map((x) => x.slice(2)) }
+    return { p: rows.join(' ') }
+  })
+  return {
+    type, slug, title: d.title, summary: d.summary, chapter: d.chapter || null, topic: d.topic || null, reviewedBy: d.reviewedBy, source: 'editor', related: d.related || [], body,
+    ...(d.formula && { formula: d.formula, unit: d.unit || '', dims: d.dims || '' }),
+    ...(d.question && { question: d.question, solution: lines(d.solution) }),
+    ...(d.options?.length && { options: d.options, answer: Number(d.answer) }),
+    ...(type === 'answer' && { short: d.summary, featured: !!d.featured, level: chapterLevel[d.chapter] ?? null, body: body.map((b) => b.p || b.note || b.h || b.example || '').filter(Boolean) }),
+  }
+}
+
+let originals
+/** Adds items published in the admin area, or replaces the ones above that have the same address. */
+export function applyContent(items, faqs) {
+  originals ??= { resources: [...resources], answers: [...answers], faqs: [...faqs] }
+  const merge = (target, base, mine, build) => {
+    const slugs = new Set(mine.map((x) => x.slug))
+    target.splice(0, target.length, ...mine.filter((x) => !x.hidden).map(build), ...base.filter((x) => !slugs.has(x.slug)))
+  }
+  merge(answers, originals.answers, items.filter((x) => x.type === 'answer'), (x) => fromEditor('answer', x.slug, x.data))
+  merge(resources, originals.resources, items.filter((x) => getType(x.type)), (x) => complete(fromEditor(x.type, x.slug, x.data)))
+  const own = items.filter((x) => x.type === 'faq' && !x.hidden)
+  faqs.splice(0, faqs.length, ...originals.faqs, ...(own.length ? [{ group: 'More questions', items: own.map((x) => [x.data.title, x.data.text]) }] : []))
+}

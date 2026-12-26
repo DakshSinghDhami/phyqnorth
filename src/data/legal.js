@@ -1,4 +1,7 @@
 // Introductory draft clauses from the client's document. They are not complete legal policies.
+/** Stored with every registration and order. Change it whenever the text below changes. */
+export const policyVersion = '2026-12 draft'
+
 export const legal = {
   'privacy-policy': { title: 'Privacy Policy', description: 'How PhyQNorth uses information supplied during registration, enquiries and purchases.', paras: [
     'PhyQNorth uses information supplied during registration, enquiries and purchases to manage accounts, provide academic services and respond to requests.',

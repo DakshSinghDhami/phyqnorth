@@ -3,9 +3,10 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Seo from '../components/Seo.jsx'
 import Figure from '../components/figures.jsx'
 import { Mcq } from '../components/Question.jsx'
-import { Button, Compare, Empty, Faq, Field, More, Notice, PageHead, Rows, SaveButton, TypeCards, crumbSchema } from '../components/ui.jsx'
+import { Button, Compare, Empty, Faq, Field, More, Notice, PageHead, Rows, SaveButton, TypeCards, crumbSchema, useAction } from '../components/ui.jsx'
 import { Rich, Tex } from '../lib/math.jsx'
 import { byType, chapters, getChapter, getResource, getTopic, getType, levels, questionOfTheDay, resources, searchResources, topics, types } from '../data/resources.js'
+import { api } from '../lib/api.js'
 import { useStore } from '../lib/store.jsx'
 import { NotFound } from './Institution.jsx'
 
@@ -145,18 +146,20 @@ function Block({ b }) {
 }
 
 function Challenge({ item }) {
-  const { user, attempts, submitChallenge } = useStore()
+  const { user, attempts, refresh } = useStore()
   const [text, setText] = useState('')
   const [show, setShow] = useState(false)
+  const send = useAction()
   const mine = attempts.find((a) => a.slug === item.slug)
   return (
     <>
       <p className="big">{item.question}</p>
-      {mine ? <Notice tone="good" title="Your reasoning has been saved.">{mine.text}</Notice>
+      {mine ? <Notice tone="good" title="Your reasoning has been saved."><p>{mine.text}</p>{mine.feedback && <p><b>Feedback:</b> {mine.feedback}</p>}</Notice>
         : user ? (
-          <form className="form" onSubmit={(e) => { e.preventDefault(); if (text.trim()) submitChallenge(item.slug, text.trim()) }}>
+          <form className="form" onSubmit={(e) => { e.preventDefault(); send.run(async () => { await api('/challenges', { slug: item.slug, text }); await refresh() }) }}>
             <Field as="textarea" rows="5" label="Your reasoning" hint="Write the steps, not only the final answer." value={text} onChange={(e) => setText(e.target.value)} />
-            <button className="btn btn-primary" disabled={!text.trim()}>Submit reasoning</button>
+            <button className="btn btn-primary" disabled={!text.trim() || send.busy}>Submit reasoning</button>
+            {send.problem}
           </form>
         ) : <p><Link to="/login" state={{ from: item.path }}>Sign in</Link> or <Link to="/register" state={{ from: item.path }}>create a free account</Link> to submit your reasoning.</p>}
       <Button kind="secondary" aria-expanded={show} onClick={() => setShow(!show)}>{show ? 'Hide solution' : 'Show solution'}</Button>

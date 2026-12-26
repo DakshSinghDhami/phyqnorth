@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import Seo from '../components/Seo.jsx'
 import Figure from '../components/figures.jsx'
-import { Button, Check, Empty, Faq, Field, More, Notice, PageHead, Rows, rules, useForm } from '../components/ui.jsx'
+import { Button, Check, Empty, Faq, Field, More, Notice, PageHead, Rows, Submit, rules, useForm } from '../components/ui.jsx'
 import { Rich } from '../lib/math.jsx'
 import { answers, chapters, getResource } from '../data/resources.js'
 import { offerings } from '../data/catalogue.js'
 import { site } from '../data/site.js'
+import { api, upload } from '../lib/api.js'
 import { useStore } from '../lib/store.jsx'
 import { NotFound } from './Institution.jsx'
 import { ResourceList } from './Universe.jsx'
@@ -75,19 +76,19 @@ export function AnswerPage() {
     <>
       <Seo title={x.title} description={x.short} />
       <PageHead trail={[A, ['Answers', '/ask-agarwal-sir/answers'], [x.title]]} title={x.title} lede={x.short}>
-        {x.sample && <p className="small">This is an editorial example, not a question from a student.</p>}
+        {x.reviewedBy && <p className="small">Reviewed by {x.reviewedBy}</p>}{x.sample && <p className="small">This is an editorial example, not a question from a student.</p>}
       </PageHead>
       <article className="wrap band stack">
-        <Figure id={x.figure} />
+        {x.figure && <Figure id={x.figure} />}
         {x.body.map((p) => <p key={p}><Rich>{p}</Rich></p>)}
       </article>
-      <section className="wrap band"><h2>Keep going</h2><ResourceList items={x.related.map(getResource)} /></section>
+      {x.related.length > 0 && <section className="wrap band"><h2>Keep going</h2><ResourceList items={x.related.map(getResource).filter(Boolean)} /></section>}
     </>
   )
 }
 
 export function AskForm() {
-  const { user, owned, questions, ask } = useStore()
+  const { user, owned, questions, refresh } = useStore()
   const [sent, setSent] = useState(null)
   const [file, setFile] = useState(null)
   const [fileError, setFileError] = useState(null)
@@ -97,9 +98,9 @@ export function AskForm() {
     question: (v) => (v.trim().length >= 15 ? null : 'Describe the question in a little more detail.'),
     attempt: rules.required('Show what you tried, even if it is only the first step.'),
   }))
-  const paid = owned.length > 0
-  const open = questions.filter((q) => q.status !== 'Answered').length
-  const full = !paid && open >= site.questionLimits.registered
+  const paid = owned.some((l) => l.access === 'ready' || l.access === 'pending')
+  const open = questions.filter((q) => q.status !== 'Answered' && q.status !== 'Closed').length
+  const full = !paid && open >= site.questionLimit
 
   const pickFile = (e) => {
     const x = e.target.files[0]
@@ -118,7 +119,7 @@ export function AskForm() {
       <div className="wrap band">
         {sent ? (
           <Notice tone="good" title="Your question has been received." role="status">
-            <p>Reference: {sent}. Check My Questions for updates.</p>
+            <p>Reference: {sent}. The answer will appear in My Questions{site.responseTarget && ` ${site.responseTarget}`}.</p>
             <div className="actions"><Button to="/student/my-questions">My Questions</Button><Button kind="secondary" to="/ask-agarwal-sir/answers">Browse Answers</Button></div>
           </Notice>
         ) : !user ? (
@@ -127,9 +128,13 @@ export function AskForm() {
             <div className="actions"><Link className="btn btn-primary" to="/register" state={{ from: '/ask-agarwal-sir/submit' }}>Create account</Link><Link className="btn btn-secondary" to="/login" state={{ from: '/ask-agarwal-sir/submit' }}>Sign in</Link></div>
           </Notice>
         ) : full ? (
-          <Notice title={`You have ${open} open questions`}><p>Free accounts can have {site.questionLimits.registered} open questions at a time. You can ask another when one is answered.</p><Button to="/student/my-questions">My Questions</Button></Notice>
+          <Notice title={`You have ${open} open questions`}><p>Free accounts can have {site.questionLimit} open questions at a time. You can ask another when one is answered.</p><Button to="/student/my-questions">My Questions</Button></Notice>
         ) : (
-          <form className="form" noValidate onSubmit={f.submit((v) => setSent(ask({ ...v, priority: paid, attachment: file && file.name })))}>
+          <form className="form" noValidate onSubmit={f.submit(async (v) => {
+            const { id } = await api('/questions', { ...v, file: file ? await upload('/uploads', file) : null })
+            await refresh()
+            setSent(id)
+          })}>
             <div className="row">
               <Field as="select" label="Class" {...f.text('level')}><option value="">Choose</option><option value="xi">Class XI</option><option value="xii">Class XII</option><option value="repeat">Preparing after Class XII</option></Field>
               <Field as="select" label="Chapter" {...f.text('chapter')}><option value="">Choose</option>{chapters.map((c) => <option key={c.slug} value={c.name}>{c.name}</option>)}<option>Another chapter</option><option>Not sure</option></Field>
@@ -138,7 +143,7 @@ export function AskForm() {
             <Field as="textarea" rows="4" label="What you tried, and where you got stuck" {...f.text('attempt')} />
             <Field type="file" label="Image or PDF" optional hint="JPG, PNG or PDF, up to 5 MB. Only attach material you have permission to share." accept=".jpg,.jpeg,.png,.pdf" onChange={pickFile} error={fileError} />
             <Check label="You may publish this question and its answer without my name. This is optional and does not affect your answer." {...f.box('publish')} />
-            <button className="btn btn-primary">Submit question</button>
+            <Submit f={f}>Submit question</Submit>
           </form>
         )}
       </div>
@@ -153,11 +158,11 @@ const categories = [
 
 export function Contact() {
   const [params] = useSearchParams()
-  const { user, enquire, order } = useStore()
+  const { user } = useStore()
   const [sent, setSent] = useState(null)
   const asked = params.get('type')
   const f = useForm(
-    { name: user?.name || '', email: user?.email || '', mobile: user?.mobile || '', category: categories.some(([k]) => k === asked) ? asked : '', status: '', offering: params.get('offering') || '', orderRef: asked === 'payment' && order ? order.id : '', issue: '', message: '', consent: false },
+    { name: user?.name || '', email: user?.email || '', mobile: user?.mobile || '', category: categories.some(([k]) => k === asked) ? asked : '', status: '', offering: params.get('offering') || '', orderRef: '', issue: '', message: '', consent: false },
     () => ({ name: rules.required('Enter your full name.'), email: rules.email, mobile: rules.mobile, category: rules.required('Choose the category that fits best.'), message: rules.required('Tell us how we can help.'), consent: rules.ticked('Tick this box so that we can contact you about the enquiry.') }),
   )
   const cat = f.values.category
@@ -171,7 +176,7 @@ export function Contact() {
         {sent ? (
           <Notice tone="good" title="Your enquiry has been received." role="status"><p>Reference: {sent}. Your enquiry is recorded for review.</p><Button kind="secondary" to="/">Return Home</Button></Notice>
         ) : (
-          <form className="form" noValidate onSubmit={f.submit((v) => setSent(enquire(v)))}>
+          <form className="form" noValidate onSubmit={f.submit(async (v) => setSent((await api('/enquiries', { ...v, source: document.referrer.startsWith(window.location.origin) || !document.referrer ? 'Website' : new URL(document.referrer).hostname })).id))}>
             <Field as="select" label="Enquiry category" {...f.text('category')}><option value="">Choose</option>{categories.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Field>
             <Field label="Full name" autoComplete="name" {...f.text('name')} />
             <div className="row">
@@ -189,7 +194,7 @@ export function Contact() {
             <Field as="textarea" rows="5" label="Message" hint="Do not share passwords, OTPs or card details." {...f.text('message')} />
             <Check label="I agree to be contacted about this enquiry." {...f.box('consent')} />
             <p className="small">Read our <Link to="/privacy-policy">Privacy Policy</Link> for information about how enquiry details are handled.</p>
-            <button className="btn btn-primary">Submit Enquiry</button>
+            <Submit f={f}>Submit Enquiry</Submit>
           </form>
         )}
         {(contact.phone || contact.email || contact.address) && <div className="after-form">{Object.values(contact).filter(Boolean).map((c) => <p key={c}>{c}</p>)}</div>}

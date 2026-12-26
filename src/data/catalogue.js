@@ -2,6 +2,9 @@
  * The 12 purchasable variants from the Functional Requirements Document, page 12.
  * Prices are base rupees before 18% GST. `ready: false` means the client has not yet
  * confirmed batches, deliverables and fulfilment for that offering.
+ *
+ * These are the starting values. Prices, readiness and batches set in the admin area are kept in
+ * the database, and the server checks every order against them.
  */
 export const GST_RATE = 18
 
@@ -134,20 +137,27 @@ export const offerings = [
   },
 ]
 
-const bySku = new Map(offerings.flatMap((o) => o.variants.map((v) => [v.sku, { ...v, offering: o }])))
-export const getVariant = (sku) => bySku.get(sku)
 export const getOffering = (id) => offerings.find((o) => o.id === id)
+export function getVariant(sku) {
+  for (const o of offerings) for (const v of o.variants) if (v.sku === sku) return { ...v, offering: o }
+}
+
+/** The classes each option covers. Options without a class cover the whole offering. */
+export const levelsOf = (sku) => (/^(FP|DN|PN)11$/.test(sku) ? ['xi'] : /^(FP|DN|PN)12$/.test(sku) ? ['xii'] : ['xi', 'xii'])
 
 // Money is added up in paise so that GST never picks up floating point errors.
-export function totals(skus) {
-  const lines = skus.map(getVariant).filter(Boolean).map((v) => {
+export function totalsOf(variants, courier = null) {
+  const lines = variants.map((v) => {
     const base = v.price * 100
     const gst = v.price * GST_RATE
-    return { sku: v.sku, name: v.offering.name, label: v.label, printed: !!v.offering.printed, base, gst, total: base + gst }
+    return { sku: v.sku, offering: v.offering.id, name: v.offering.name, label: v.label, printed: !!v.offering.printed, base, gst, total: base + gst }
   })
   const sum = (key) => lines.reduce((n, l) => n + l[key], 0)
-  return { lines, base: sum('base'), gst: sum('gst'), total: sum('total'), printed: lines.some((l) => l.printed) }
+  const printed = lines.some((l) => l.printed)
+  const delivery = printed ? courier ?? 0 : 0
+  return { lines, base: sum('base'), gst: sum('gst'), courier: delivery, courierPending: printed && courier == null, total: sum('total') + delivery, printed }
 }
+export const totals = (skus, courier) => totalsOf(skus.map(getVariant).filter(Boolean), courier)
 
 export const rupees = (n) => '₹' + n.toLocaleString('en-IN')
 export const paise = (n) =>
@@ -163,3 +173,13 @@ export const offeringCards = [
   ...offerings.filter((o) => !o.notes),
   { id: 'physics-notes', name: 'Physics Notes', short: 'Digital or printed notes for Class XI and XII.', path: '/offerings/physics-notes', variants: offerings.filter((o) => o.notes).flatMap((o) => o.variants) },
 ]
+
+/** Puts the server's prices, readiness and batches on top of the values above. Runs in the browser. */
+export function applyCatalogue(rows) {
+  for (const x of rows) {
+    const o = getOffering(x.id)
+    if (!o) continue
+    Object.assign(o, { ready: x.ready, open: x.open, full: x.full, pending: x.pending, accessDays: x.accessDays, batches: x.batches })
+    for (const v of o.variants) v.price = x.prices[v.sku] ?? v.price
+  }
+}

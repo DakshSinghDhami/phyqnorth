@@ -1,9 +1,10 @@
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Component, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { footerNav, legalNav, mainNav, site } from '../data/site.js'
 import { useStore } from '../lib/store.jsx'
 import { useReveal } from '../lib/reveal.js'
 import { ChevronDown, Menu, X } from 'lucide-react'
+import { DemoFrame } from '../demo/Demo.jsx'
 import { Logo } from './ui.jsx'
 
 function NavItem({ item }) {
@@ -28,7 +29,7 @@ function NavItem({ item }) {
 }
 
 function Header() {
-  const { user, basket } = useStore()
+  const { user, basket, unread } = useStore()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   useEffect(() => setOpen(false), [pathname])
@@ -38,7 +39,7 @@ function Header() {
     window.addEventListener('keydown', close)
     return () => { window.removeEventListener('keydown', close); document.body.classList.remove('locked') }
   }, [open])
-  const [accountLabel, account] = user ? ['My account', '/student'] : ['Student Login', '/login']
+  const [accountLabel, account] = !user ? ['Student Login', '/login'] : user.role === 'student' ? [unread ? `My account (${unread} new)` : 'My account', '/student'] : ['Staff area', '/admin']
   const extra = [['Parent Corner', '/parent-corner'], ['Contact Us', '/contact'], ['FAQs', '/faq'], [accountLabel, account]]
   return (
     <header className="site-head">
@@ -62,6 +63,7 @@ function Header() {
 }
 
 function Footer() {
+  useStore() // contact details can change while the page is open
   const { contact, social } = site
   const direct = [
     contact.phone && [contact.phone, `tel:${contact.phone}`],
@@ -79,11 +81,28 @@ function Footer() {
         <div className="foot-small">
           <ul>{legalNav.map(([l, to]) => <li key={to}><Link to={to}>{l}</Link></li>)}</ul>
           <p>© {new Date().getFullYear()} PhyQNorth. All rights reserved.</p>
-          {site.preview && <p>Development preview: accounts, forms and payments are simulated.</p>}
+          {site.payments === 'test' && <p>Preview: payments are for testing and no money moves.</p>}
         </div>
       </div>
     </footer>
   )
+}
+
+/** If a page breaks, the menu stays usable and the visitor can carry on. */
+class Guard extends Component {
+  state = { broken: false }
+  static getDerivedStateFromError() { return { broken: true } }
+  componentDidUpdate(before) { if (this.state.broken && before.at !== this.props.at) this.setState({ broken: false }) }
+  render() {
+    if (!this.state.broken) return this.props.children
+    return (
+      <div className="wrap band stack">
+        <h1>This page could not be shown</h1>
+        <p>Please load it again. If it keeps happening, <a href="/contact?type=technical">tell us</a>.</p>
+        <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>Load again</button>
+      </div>
+    )
+  }
 }
 
 export default function Layout() {
@@ -92,7 +111,7 @@ export default function Layout() {
   const first = useRef(true)
   useReveal(main)
   // Account screens keep their frame; every other page fades in as a whole.
-  const frame = pathname.startsWith('/student') ? 'student' : pathname
+  const frame = pathname.startsWith('/student') ? 'student' : pathname.startsWith('/admin') ? 'admin' : pathname
   useEffect(() => {
     if (first.current) { first.current = false; return }
     if (hash) return
@@ -104,7 +123,7 @@ export default function Layout() {
       <a className="skip" href="#main">Skip to content</a>
       <Header />
       <main id="main" ref={main} tabIndex={-1}>
-        <Suspense fallback={<div className="loading wrap" aria-busy="true">Loading…</div>}><div className="page" key={frame}><Outlet /></div></Suspense>
+        <Guard at={pathname}><Suspense fallback={<div className="loading wrap" aria-busy="true">Loading…</div>}><div className="page" key={frame}>{__DEMO__ ? <DemoFrame><Outlet /></DemoFrame> : <Outlet />}</div></Suspense></Guard>
       </main>
       <Footer />
     </>
