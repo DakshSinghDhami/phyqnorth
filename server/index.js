@@ -9,10 +9,27 @@ import { createApp, createContext, upkeep } from './app.js'
 import { loadConfig } from './config.js'
 import { openDatabase } from './db.js'
 
-const config = loadConfig()
-const db = await openDatabase(config)
-const ctx = createContext(db, config)
-const app = createApp(ctx)
+const config = loadConfig({ ...process.env, ALLOW_COMING_SOON: 'yes', DATABASE_URL: process.env.DATABASE_URL || '' })
+const comingSoonMode = config.production && !config.databaseUrl
+
+let db = null
+let ctx = null
+let app
+if (comingSoonMode) {
+  app = express()
+  app.use('/api/auth', (_req, res) => res.status(503).json({ error: 'Coming soon. Sign ups and logins are not open yet.' }))
+  app.use('/api/student', (_req, res) => res.status(503).json({ error: 'Coming soon. The student dashboard is not open yet.' }))
+  app.use('/api/admin', (_req, res) => res.status(503).json({ error: 'Coming soon. The admin portal is not open yet.' }))
+  app.use('/api/enrol', (_req, res) => res.status(503).json({ error: 'Coming soon. Enrolment is not open yet.' }))
+  app.use('/api/orders', (_req, res) => res.status(503).json({ error: 'Coming soon. Orders are not open yet.' }))
+  app.use('/api/me', (_req, res) => res.json({ user: null }))
+  app.use('/api/health', (_req, res) => res.json({ ok: true, mode: 'coming-soon' }))
+  app.use('/api', (_req, res) => res.status(503).json({ error: 'Coming soon.' }))
+} else {
+  db = await openDatabase(config)
+  ctx = createContext(db, config)
+  app = createApp(ctx)
+}
 const http = createServer(app)
 
 let vite
@@ -35,14 +52,14 @@ http.listen(config.port, () => {
   console.log(`  Admin area   ${config.url}/admin`)
   console.log(`  Database     ${config.databaseUrl ? 'PostgreSQL (DATABASE_URL)' : `on this computer (${config.dataDir})`}`)
   console.log(`  Payments     ${{ test: 'test results only, no money moves', off: 'closed' }[config.payments] ?? config.payments}`)
-  console.log(`  Email        ${ctx.mail.ready ? 'connected' : config.production ? 'not connected: nobody can sign up yet' : 'not connected, so codes are shown on screen'}\n`)
+  console.log(`  Email        ${comingSoonMode ? 'coming-soon mode (auth & sign ups disabled)' : ctx.mail.ready ? 'connected' : config.production ? 'not connected: nobody can sign up yet' : 'not connected, so codes are shown on screen'}\n`)
 })
 http.on('error', (e) => {
   console.error(e.code === 'EADDRINUSE' ? `Port ${config.port} is already in use. Stop the other server first, or set PORT.` : e)
   process.exit(1)
 })
 
-const tidy = () => upkeep(ctx).catch((e) => console.error('Upkeep failed:', e.message))
+const tidy = () => { if (ctx) upkeep(ctx).catch((e) => console.error('Upkeep failed:', e.message)) }
 tidy()
 const timer = setInterval(tidy, 5 * 60000)
 for (const signal of ['SIGINT', 'SIGTERM']) {
@@ -50,7 +67,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
     clearInterval(timer)
     http.close()
     await vite?.close()
-    await db.close()
+    await db?.close()
     process.exit(0)
   })
 }

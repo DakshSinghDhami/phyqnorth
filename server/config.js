@@ -31,7 +31,7 @@ export function loadConfig(env = process.env, argv = process.argv) {
   if (live && !(production && config.allowLive)) {
     throw new Error('Live payment keys found. They are accepted only in production with ALLOW_LIVE_PAYMENTS=yes. Use the provider’s test keys here.')
   }
-  if (production && !config.databaseUrl) throw new Error('Set DATABASE_URL before running in production.')
+  if (production && !config.databaseUrl && env.ALLOW_COMING_SOON !== 'yes') throw new Error('Set DATABASE_URL before running in production.')
   if (production && !url.startsWith('https://') && !/\/\/localhost[:/]?/.test(url)) throw new Error('SITE_URL must start with https:// in production.')
   return config
 }
